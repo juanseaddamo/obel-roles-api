@@ -322,3 +322,93 @@ curl -X DELETE localhost:3000/users/1/roles/1   # quita → 204
 
 ### Commit sugerido
 `Módulo de usuarios: listar usuarios y asignar, quitar y listar sus roles`
+
+---
+
+## Paso 5: Validaciones y errores
+
+### En una frase
+La API ahora **revisa todo lo que le mandan** y, cuando algo sale mal, **responde siempre con el mismo formato** y un mensaje claro en español.
+
+### El problema que teníamos
+Si mandabas un rol sin nombre o con un nombre repetido, la API respondía `500 Internal server error`. Eso es como un mozo que, si le pedís algo que no hay, se desmaya en vez de decirte "no tenemos". Un `500` significa "se rompió algo adentro", y acá no se rompió nada: el que pidió mal fue el cliente.
+
+### Qué agregamos
+
+**1. Reglas en el formulario (DTO).** Con *class-validator*, cada campo de `CreateRoleDto` tiene sus reglas escritas como etiquetas:
+
+| Campo | Reglas |
+|---|---|
+| `name` | Obligatorio, texto, hasta 50 caracteres |
+| `description` | Opcional, texto, hasta 255 caracteres |
+| `type` | Opcional, texto, hasta 50 caracteres |
+| `scope` | Opcional, texto, hasta 50 caracteres |
+
+Además, a todos se les **sacan los espacios de los costados**: `"  Admin  "` se guarda como `"Admin"`. Así no se cuelan dos roles que parecen iguales.
+
+**2. El revisor (`ValidationPipe`).** Es el **portero** que revisa cada formulario antes de que llegue al controller. Si algo no cumple, rechaza con `400` y la lista de problemas. Lo configuramos para que:
+- **Rechace campos que no existen** (si mandás `"foo": 1`, responde `El campo "foo" no está permitido`). Así nadie puede colar datos raros.
+- Muestre **un solo mensaje por campo**: el más importante.
+- Lo registramos en `AppModule` (y no en `main.ts`) para que también funcione en los tests.
+
+**3. Ids que no son números.** `/roles/abc` responde `400` con "El id debe ser un número entero" (`ParseIdPipe`, en `src/common/pipes/`).
+
+**4. Nombre de rol repetido → `409`.** Antes de crear o renombrar un rol, el service se fija si ya hay otro con ese nombre. Si lo hay, responde `Ya existe un rol con el nombre "Admin"`. Al editar se ignora el propio rol, así podés guardar un rol sin cambiarle el nombre.
+
+**5. Formato único de error (`AllExceptionsFilter`).** Es como un **formulario de reclamo estándar**: no importa qué salió mal, la respuesta siempre tiene las mismas partes.
+
+```json
+{
+  "statusCode": 409,
+  "error": "Conflict",
+  "message": "Ya existe un rol con el nombre \"Admin\"",
+  "path": "/roles",
+  "timestamp": "2026-12-02T04:01:45.590Z"
+}
+```
+
+El filtro atrapa **cualquier** error y decide qué responder:
+1. Si es un error "esperado" (404, 409, 400…), usa su código y su mensaje.
+2. Si es un error de la base que tiene sentido para el cliente, lo traduce: valor repetido (`P2002`) → `409`, registro inexistente (`P2025`) → `404`. Esto es una **red de seguridad**: por ejemplo, si dos pedidos intentan asignar el mismo rol en el mismo milisegundo, los dos pasan el chequeo, pero la base rechaza el segundo, y el filtro lo convierte en `409` en vez de `500`.
+3. Si es otra cosa, es un error nuestro: lo anota en el log y responde un `500` genérico, **sin mostrar detalles internos** (por seguridad).
+
+**6. `PATCH` con `null`.** En `description`, `type` y `scope` podés mandar `null` para **borrar** el valor. En `name` no, porque un rol siempre tiene que tener nombre.
+
+### Resumen de errores de la API
+
+| Código | Cuándo |
+|---|---|
+| `400` | Falta `name`, un campo tiene el tipo equivocado o es muy largo, llega un campo desconocido, el id no es un número, el JSON está mal escrito |
+| `401` | Falta el token o es incorrecto *(paso 6)* |
+| `404` | El rol, el usuario o la asignación no existen, o la ruta no existe |
+| `409` | Ya existe un rol con ese nombre, o el usuario ya tiene ese rol |
+| `500` | Error inesperado del servidor (no debería pasar) |
+
+### Cómo está organizado
+```
+src/common/                       ← piezas compartidas por toda la app
+├── filters/
+│   └── http-exception.filter.ts  ← el formato único de error
+└── pipes/
+    ├── validation.pipe.ts        ← el portero de los formularios
+    └── parse-id.pipe.ts          ← convierte y valida los ids de la URL
+```
+
+### Detalle curioso: las reglas se leen de abajo hacia arriba
+En los DTOs, las etiquetas se evalúan **de abajo hacia arriba**. Por eso abajo de todo va "que exista", después "que sea texto" y arriba "que no sea muy largo". Si mandás un rol sin nombre, el primer mensaje (y el único que se muestra) es "name es obligatorio", que es el que tiene sentido.
+
+### Cómo probarlo
+```bash
+npm run start:dev
+J='Content-Type: application/json'
+
+curl -X POST localhost:3000/roles -H "$J" -d '{}'                     # 400 name es obligatorio
+curl -X POST localhost:3000/roles -H "$J" -d '{"name":123}'           # 400 name debe ser un texto
+curl -X POST localhost:3000/roles -H "$J" -d '{"name":"A","foo":1}'   # 400 campo no permitido
+curl -X POST localhost:3000/roles -H "$J" -d '{"name":"Admin"}'       # 201
+curl -X POST localhost:3000/roles -H "$J" -d '{"name":"Admin"}'       # 409 ya existe
+curl localhost:3000/roles/abc                                          # 400 id inválido
+```
+
+### Commit sugerido
+`Validaciones con class-validator y formato único de errores (400, 404, 409)`

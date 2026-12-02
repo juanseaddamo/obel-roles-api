@@ -263,8 +263,26 @@ Un recurso que "vive adentro" de otro. Los roles de un usuario se piden en `/use
 Cuando una sección necesita una pieza de otra, la sección dueña la **exporta** ("la presto") y la otra la **importa** ("la uso"). Así `UsersModule` usa el `RolesService` sin copiar su código.
 
 ### class-validator
-El que **revisa el formulario**: si falta el nombre o mandaste un número donde iba texto, rechaza el pedido con un `400`.
+El que **revisa el formulario**. A cada campo del DTO se le pegan etiquetas con reglas (`@IsNotEmpty()` "obligatorio", `@IsString()` "tiene que ser texto", `@MaxLength(50)` "hasta 50 letras"). Si alguna no se cumple, el pedido se rechaza con un `400`.
 
+💡 Java: es Bean Validation (`@NotBlank`, `@Size`).
+
+### class-transformer
+Convierte el JSON que llega (texto plano) en un objeto de la clase DTO, y permite **transformar** valores en el camino. Lo usamos para sacar los espacios de los costados (`@Transform(trim)`).
+
+### ValidationPipe
+El **portero** que usa class-validator para revisar cada formulario antes de que llegue al controller. Lo configuramos para que rechace los campos que no existen en el DTO.
+
+### Exception filter (filtro de errores)
+Una pieza que **atrapa los errores** antes de que salgan al cliente y les da **siempre el mismo formato** (`statusCode`, `error`, `message`, `path`, `timestamp`). Es como un formulario de reclamo estándar.
+
+💡 Java: es un `@ControllerAdvice` con `@ExceptionHandler`.
+
+### Códigos de error de Prisma
+Prisma identifica cada tipo de error con un código. Los dos que traducimos son `P2002` ("ese valor ya existe" → `409`) y `P2025` ("no encontré el registro" → `404`).
+
+### Condición de carrera
+Cuando dos pedidos llegan **al mismo tiempo** y los dos pasan un chequeo que, si fueran de a uno, solo pasaría el primero. Es como dos personas que ven la última silla libre y se sientan a la vez. La base de datos actúa de árbitro, y nuestro filtro convierte su rechazo en un `409`.
 ---
 
 ## 9. Publicar la app (deploy)

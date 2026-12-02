@@ -1,12 +1,5 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  Patch,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { Role } from '../generated/prisma/client';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
@@ -33,14 +26,14 @@ export class RolesController {
 
   // GET /roles/:id → un rol por id (404 si no existe)
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<Role> {
+  findOne(@Param('id', ParseIdPipe) id: number): Promise<Role> {
     return this.rolesService.findOne(id);
   }
 
   // PATCH /roles/:id → modifica solo los campos enviados
   @Patch(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateRoleDto,
   ): Promise<Role> {
     return this.rolesService.update(id, dto);

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateRoleDto } from './dto/create-role.dto';
@@ -12,7 +16,8 @@ import { UpdateRoleDto } from './dto/update-role.dto';
 export class RolesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(dto: CreateRoleDto): Promise<Role> {
+  async create(dto: CreateRoleDto): Promise<Role> {
+    await this.ensureNameIsAvailable(dto.name);
     return this.prisma.role.create({ data: dto });
   }
 
@@ -30,6 +35,23 @@ export class RolesService {
 
   async update(id: number, dto: UpdateRoleDto): Promise<Role> {
     await this.findOne(id); // si no existe, corta acá con un 404
+    if (dto.name !== undefined) {
+      await this.ensureNameIsAvailable(dto.name, id);
+    }
     return this.prisma.role.update({ where: { id }, data: dto });
+  }
+
+  /**
+   * 409 si ya hay otro rol con ese nombre. Al editar se ignora el propio rol
+   * (excludeId), así se puede guardar un rol sin cambiarle el nombre.
+   */
+  private async ensureNameIsAvailable(
+    name: string,
+    excludeId?: number,
+  ): Promise<void> {
+    const existing = await this.prisma.role.findUnique({ where: { name } });
+    if (existing && existing.id !== excludeId) {
+      throw new ConflictException(`Ya existe un rol con el nombre "${name}"`);
+    }
   }
 }

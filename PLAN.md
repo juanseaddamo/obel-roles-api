@@ -30,9 +30,9 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] `DELETE /users/:userId/roles/:roleId` quitar
 
 ## 5. Validaciones y errores
-- [ ] DTOs con class-validator y `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`)
-- [ ] 400 / 404 / 409 con un formato de error consistente
-- [ ] Traducir errores de Prisma (único duplicado, registro inexistente) a 409 / 404
+- [x] DTOs con class-validator y `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`)
+- [x] 400 / 404 / 409 con un formato de error consistente
+- [x] Traducir errores de Prisma (único duplicado, registro inexistente) a 409 / 404
 
 ## 6. Autenticación
 - [ ] Guard global que valida `Authorization: Bearer <token>` contra `API_TOKEN` (401)
