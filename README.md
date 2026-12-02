@@ -40,6 +40,7 @@ Para usar los endpoints en producción hace falta el token (`API_TOKEN`), que **
 
 | Método | Ruta | Descripción | Respuesta OK | Errores |
 |---|---|---|---|---|
+| `GET` | `/` | Info de la API: nombre, versión y links a `/docs` y `/health` (público, no figura en Swagger) | `200` | — |
 | `GET` | `/health` | Healthcheck (público) | `200` | — |
 | `GET` | `/docs` | Swagger UI (público) | `200` | — |
 | `POST` | `/roles` | Crear un rol | `201` | `400` `401` `409` |

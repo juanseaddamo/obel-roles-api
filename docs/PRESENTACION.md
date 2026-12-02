@@ -28,6 +28,7 @@ Para tener a mano durante la entrevista: **qué mostrar**, **qué decir** y **qu
 💬 "Hice una API REST para gestionar roles y asignarlos a usuarios. Está hecha con **NestJS y TypeScript**, guarda los datos en **SQLite con Prisma**, está documentada con **Swagger**, tiene **41 tests automáticos** y está **publicada en Railway**. Les muestro primero el repo, después la API funcionando y al final el código."
 
 👉 El README en GitHub. Señalá el cartel verde de **CI** y la sección **Producción**.
+👉 (Opcional) Abrí la URL base de producción: responde un JSON con el nombre, la versión y los links a `/docs` y `/health`.
 
 ✅ Entregables: repositorio en GitHub, README con instrucciones, variables de entorno y link a producción.
 

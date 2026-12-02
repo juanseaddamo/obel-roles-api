@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { appValidationPipe } from './common/pipes/validation.pipe';
@@ -19,6 +20,7 @@ import { UsersModule } from './users/users.module';
     RolesModule,
     UsersModule,
   ],
+  controllers: [AppController],
   providers: [
     // Revisa todos los "formularios" (DTOs) que llegan. Se registra acá y no en
     // main.ts para que también se aplique en los tests e2e.

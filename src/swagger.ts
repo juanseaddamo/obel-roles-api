@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { APP_INFO } from './app-info';
 
 /**
  * Arma la documentación OpenAPI a partir de los decoradores @Api... de los
@@ -7,10 +8,10 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
  */
 export function setupSwagger(app: INestApplication): void {
   const config = new DocumentBuilder()
-    .setTitle('Obel Roles API')
+    .setTitle(APP_INFO.name)
     .setDescription(
       [
-        'API REST para gestionar roles y su asignación a usuarios.',
+        APP_INFO.description,
         '',
         '**Autenticación:** todos los endpoints (salvo `/health`) requieren el header',
         '`Authorization: Bearer <API_TOKEN>`. Tocá **Authorize** e ingresá el token.',
@@ -19,7 +20,7 @@ export function setupSwagger(app: INestApplication): void {
         '(`statusCode`, `error`, `message`, `path`, `timestamp`).',
       ].join('\n'),
     )
-    .setVersion('1.0')
+    .setVersion(APP_INFO.version)
     .addBearerAuth({
       type: 'http',
       scheme: 'bearer',
@@ -32,7 +33,7 @@ export function setupSwagger(app: INestApplication): void {
 
   SwaggerModule.setup('docs', app, document, {
     jsonDocumentUrl: 'docs-json',
-    customSiteTitle: 'Obel Roles API · Docs',
+    customSiteTitle: `${APP_INFO.name} · Docs`,
     swaggerOptions: {
       persistAuthorization: true, // recuerda el token al recargar la página
     },

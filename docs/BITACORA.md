@@ -762,3 +762,33 @@ Armamos `docs/PRESENTACION.md`: el **paso a paso de la demo**, con qué mostrar 
 
 ### Commit sugerido
 `Link de producción en el README y guion de presentación`
+
+---
+
+## Extra: la raíz `/` con info de la API
+
+### En una frase
+Si alguien abre la URL base (`https://...railway.app/`), en vez de un `404` ahora ve una **tarjeta de presentación** en JSON:
+
+```json
+{
+  "name": "Obel Roles API",
+  "version": "1.0.0",
+  "description": "API REST para gestionar roles y su asignación a usuarios.",
+  "docs": "/docs",
+  "health": "/health"
+}
+```
+
+Es como el cartel de la puerta del restaurante: dice qué es y dónde está el menú.
+
+### Cómo funciona
+- `src/app.controller.ts`: atiende `GET /`. Es **público** (`@Public()`), así que no pide token, y **no aparece en Swagger** (`@ApiExcludeController()`), porque no es parte de la API de roles y usuarios: es solo un punto de partida.
+- `src/app-info.ts`: el nombre, la versión y la descripción, escritos **en un solo lugar**. Los usan tanto la raíz como Swagger, así nunca quedan distintos.
+- `test/root.e2e-spec.ts`: un test e2e que verifica que `/` responde `200` sin token y con los links.
+
+### ¿Es prolijo?
+Sí, es una práctica común (lo hacen, por ejemplo, la API de GitHub o muchas APIs públicas): la URL base no queda "rota", y quien llega sin saber nada encuentra la documentación. No expone datos.
+
+### Commit sugerido
+`Raíz / pública con nombre, versión y links a /docs y /health`
