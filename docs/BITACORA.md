@@ -626,3 +626,82 @@ Ahora cada atajo (`ApiBadRequest`, `ApiNotFound`, `ApiConflict`, `ApiUnauthorize
 
 ### Commit sugerido
 `Tests: unitarios de services, guard y filtro, y e2e del flujo completo con base de test`
+
+---
+
+## Paso 9: Docker y GitHub Actions
+
+### En una frase
+Metimos la app en una **caja** (Docker) que funciona igual en cualquier computadora o servidor, y pusimos un **robot** (GitHub Actions) que revisa y prueba el código solo cada vez que subís cambios.
+
+### Parte 1: Docker
+
+**¿Qué es?** Es como una **vianda**: adentro va la comida (nuestra app) junto con todo lo que necesita (la versión justa de Node, las librerías). Donde la abras, está igual. Se terminó el "en mi compu andaba".
+- El **Dockerfile** es la **receta** para armar esa caja.
+- La **imagen** es la caja ya armada (la vianda cerrada).
+- El **contenedor** es la caja abierta y funcionando (la app corriendo).
+
+**La receta en dos etapas** (`Dockerfile`):
+1. **Etapa build (la cocina):** instala todas las herramientas, compila la app a `dist/` y también compila el seed a JavaScript (`dist-seed/`).
+2. **Etapa runtime (el plato que se sirve):** arranca de cero e instala **solo las librerías de producción**: sin TypeScript, Jest ni ESLint, que solo sirven para programar. Copia lo compilado de la etapa anterior y nada más.
+
+Así la imagen final es más chica y tiene menos cosas que puedan fallar o tener vulnerabilidades.
+
+**Qué pasa cuando arranca el contenedor** (`docker-entrypoint.sh`):
+1. `prisma migrate deploy`: aplica las migraciones pendientes. La primera vez crea las tablas; después no hace nada si ya están.
+2. Corre el seed: carga los 5 usuarios (si ya existen, no los duplica).
+3. Arranca la API.
+
+**`.dockerignore`:** la lista de lo que **no** se mete en la caja (`node_modules`, `.env`, la base local, la documentación…). Es como el `.gitignore`, pero para Docker. Es importante que el `.env` no entre: los secretos se pasan al contenedor desde afuera.
+
+**Lo probamos de verdad** (con Podman, que es igual a Docker) simulando Railway: un volumen montado en `/data` y `DATABASE_URL=file:/data/prod.db`. Resultado:
+- Arranca, aplica la migración, carga los usuarios y responde en `/health`, `/docs` y todos los endpoints.
+- **Reiniciamos el contenedor y los datos seguían ahí** (gracias al volumen), y los usuarios no se duplicaron.
+
+**Un arreglo que salió de probarlo:** el contenedor tardaba 10 segundos en apagarse. Cuando Docker (o Railway) quiere apagar la app, le manda una señal de "apagate" (`SIGTERM`), y la app la ignoraba, así que después de 10 segundos la "desenchufaban" a la fuerza. Agregamos `app.enableShutdownHooks()` en `main.ts`: ahora Nest escucha esa señal, cierra prolijo (termina lo que estaba haciendo y desconecta la base) y se apaga en menos de un segundo.
+
+**Cambio en `package.json`:** `prisma` y `dotenv` pasaron de "dependencias de desarrollo" a "dependencias de producción", porque el contenedor los necesita al arrancar para aplicar las migraciones.
+
+### Parte 2: GitHub Actions (CI)
+
+**¿Qué es?** Un **robot** que vive en GitHub. Cada vez que hacés `push` a `main` (o abrís un pull request), el robot:
+1. Descarga el código en una computadora limpia.
+2. Instala Node 24 (lee `.node-version`) y las dependencias.
+3. Corre el **corrector** (`lint`), el **build** y **todos los tests** (unitarios y e2e).
+4. Si todo pasa, intenta **armar la imagen de Docker**, para confirmar que la receta funciona.
+
+Si algo falla, GitHub te muestra una ❌ roja en el commit. Si todo está bien, una ✅ verde. Es una forma de demostrar que el proyecto está sano, y queda a la vista de quien evalúe el repo.
+
+La "receta" del robot está en `.github/workflows/ci.yml`. Lo vas a ver funcionar en la pestaña **Actions** de tu repo apenas pushees este paso.
+
+CI significa *Continuous Integration* (integración continua): integrar cambios seguido, con verificación automática en cada uno.
+
+### Qué agregamos
+```
+Dockerfile               ← la receta de la imagen (dos etapas)
+docker-entrypoint.sh     ← lo que corre al arrancar: migraciones, seed, API
+.dockerignore            ← lo que no entra en la imagen
+.github/workflows/ci.yml ← el robot de GitHub Actions
+```
+
+### Decisiones (para defender en la entrevista)
+- **¿Por qué Docker si Railway puede compilar solo?** Porque así el deploy es **predecible**: Railway usa nuestro `Dockerfile` (lo detecta solo) y la app corre exactamente igual que como la probamos acá. Además, cualquiera puede levantarla con un solo comando sin instalar Node.
+- **¿Por qué migrar al arrancar?** Así cada deploy deja la base al día automáticamente, sin pasos manuales. `migrate deploy` solo aplica lo que falta, nunca borra datos.
+- **¿Por qué compilar el seed a JavaScript?** Para no tener que meter TypeScript en la imagen de producción solo para correr un script.
+- **¿Por qué el contenedor corre como root?** Los volúmenes de Railway se montan con permisos de root, y con un usuario sin permisos la app no podría escribir el archivo de la base. Para este proyecto es aceptable; en uno real se ajustarían los permisos del volumen.
+- **La imagen pesa ~700 MB.** Casi todo es Node y la CLI de Prisma (que trae varias herramientas propias). Se podría achicar más, pero para un challenge no vale la complejidad extra.
+
+### Cómo probarlo
+```bash
+# Con Docker (o Podman: mismo comando, cambiando docker por podman)
+docker build -t obel-roles-api .
+docker run --rm -p 3000:3000 \
+  -e API_TOKEN=mi-token \
+  -e DATABASE_URL=file:/data/prod.db \
+  -v obel-data:/data \
+  obel-roles-api
+# Abrí http://localhost:3000/docs
+```
+
+### Commit sugerido
+`Docker multi-stage con migraciones al arrancar y CI con GitHub Actions`

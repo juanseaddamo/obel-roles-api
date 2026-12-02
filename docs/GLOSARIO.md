@@ -347,11 +347,24 @@ Un **disco que no se borra**. En Railway, cada vez que publicás una versión nu
 Quiere decir "atendé pedidos que vengan de cualquier lado". Si la app atendiera solo pedidos de adentro de la misma compu (`localhost`), desde internet nadie podría entrar.
 
 ### Docker
-Una **caja** donde metemos la app con todo lo que necesita para funcionar, así anda igual en cualquier lado. El `Dockerfile` es la receta para armar esa caja.
+Una **vianda** para apps: adentro va la app con todo lo que necesita (la versión justa de Node, las librerías), y funciona igual donde la abras.
+- **Dockerfile**: la **receta** para armar la vianda.
+- **Imagen**: la vianda armada y cerrada, lista para llevar.
+- **Contenedor**: la vianda abierta y funcionando, o sea la app corriendo.
+- **Multi-stage (varias etapas)**: cocinar en una cocina llena de herramientas y servir en un plato limpio, sin las ollas. La imagen final lleva solo lo necesario para correr.
+- **`.dockerignore`**: lo que no se mete en la vianda (como el `.gitignore`).
+
+### Podman
+Un programa equivalente a Docker (usa los mismos comandos y las mismas recetas). Es el que viene en Fedora.
+
+### Señal de apagado (SIGTERM)
+El aviso de "apagate" que le mandan Docker o Railway a la app antes de cerrarla. Si la app lo escucha (`enableShutdownHooks`), cierra prolijo. Si no, a los segundos la apagan a la fuerza.
 
 ### GitHub Actions (CI)
-Un **robot** que, cada vez que subís código a GitHub, corre los tests y el corrector solo, y te avisa si algo se rompió.
+Un **robot** que vive en GitHub: cada vez que subís código, corre solo el corrector, el build y los tests, y te muestra ✅ o ❌ en el commit. CI significa *integración continua*. La receta del robot está en `.github/workflows/ci.yml`.
 
+### `npm ci`
+Igual que `npm install`, pero **estricto**: instala exactamente lo que dice `package-lock.json`, sin cambiar nada. Es el que se usa en servidores y en CI. Con `--omit=dev` instala solo las dependencias de producción.
 ---
 
 ## 10. Qué es cada archivo del proyecto

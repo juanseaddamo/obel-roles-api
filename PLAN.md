@@ -48,8 +48,8 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] E2E con Supertest (401 sin token y el flujo completo) sobre una base SQLite de test
 
 ## 9. Extras: Docker y CI
-- [ ] `Dockerfile` multi-stage y `.dockerignore`
-- [ ] GitHub Actions: lint, build y tests en cada push / PR
+- [x] `Dockerfile` multi-stage y `.dockerignore`
+- [x] GitHub Actions: lint, build y tests en cada push / PR
 
 ## 10. README y deploy en Railway
 - [ ] README en español: descripción, stack, cómo correrlo, env vars, tests, ejemplos curl, decisiones de diseño
