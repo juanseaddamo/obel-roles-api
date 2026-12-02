@@ -705,3 +705,40 @@ docker run --rm -p 3000:3000 \
 
 ### Commit sugerido
 `Docker multi-stage con migraciones al arrancar y CI con GitHub Actions`
+
+---
+
+## Paso 10: README y preparación del deploy en Railway
+
+### En una frase
+Escribimos la **carta de presentación** del proyecto (el README) y dejamos todo listo, con una guía paso a paso, para publicar la API en Railway.
+
+### El README
+Es lo primero que ve cualquiera que abra el repo (incluido quien evalúa). Responde, en orden:
+1. **Qué es** y el link a producción (queda con `TODO` hasta que publiquemos).
+2. **Qué hace** y con qué **stack**.
+3. **Endpoints**, con sus códigos de respuesta y errores, y el **formato de error**.
+4. **Cómo correrlo**: en local paso a paso y con Docker.
+5. **Variables de entorno**.
+6. **Ejemplos con curl** de cada operación.
+7. **Tests**: qué hay y cómo correrlos.
+8. **Deploy**, **estructura de carpetas** y **decisiones de diseño**, con posibles mejoras.
+
+Arriba tiene un **badge de CI**: un cartelito que muestra en vivo si los tests de GitHub Actions están pasando (verde) o no (rojo).
+
+### `railway.json`: la configuración de Railway como código
+En vez de configurar todo a mano en la página de Railway, dejamos un archivo en el repo que le dice:
+- **Construí con nuestro `Dockerfile`.**
+- **Healthcheck en `/health`:** al publicar una versión nueva, Railway espera a que `/health` responda `200`. Si no responde, no la publica y deja la anterior. Es como probar que el auto arranca antes de devolverlo del taller.
+- **Si la app se cae, reiniciala** (hasta 5 veces).
+
+Lo que **no** se puede poner en ese archivo, y hay que hacer a mano en la página, son el **volumen** y las **variables secretas** (`API_TOKEN`). Eso está en la guía.
+
+### La guía de deploy (`docs/DEPLOY-RAILWAY.md`)
+Seis pasos: crear el proyecto desde GitHub, crear el volumen en `/data`, cargar `API_TOKEN` y `DATABASE_URL=file:/data/prod.db`, generar la URL pública, verificar con `curl` y Swagger (incluida una prueba de que los datos sobreviven a un redeploy), y sumar el link al README. Al final tiene una tabla de "si algo falla".
+
+### Por qué `DATABASE_URL` apunta a `/data`
+El volumen es el único disco que **no se borra** entre deploys, y está montado en `/data`. Si la base quedara en cualquier otra carpeta, se perdería en cada deploy. Por eso es `file:/data/prod.db`.
+
+### Commit sugerido
+`README completo y configuración de deploy en Railway`

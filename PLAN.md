@@ -52,8 +52,8 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] GitHub Actions: lint, build y tests en cada push / PR
 
 ## 10. README y deploy en Railway
-- [ ] README en español: descripción, stack, cómo correrlo, env vars, tests, ejemplos curl, decisiones de diseño
-- [ ] Guía de deploy en Railway: env vars, volumen para SQLite, migraciones al arrancar
+- [x] README en español: descripción, stack, cómo correrlo, env vars, tests, ejemplos curl, decisiones de diseño
+- [x] Guía de deploy en Railway: env vars, volumen para SQLite, migraciones al arrancar
 - [ ] Verificar API y `/docs` en producción y sumar el link al README
 
 ## 11. Guion de presentación

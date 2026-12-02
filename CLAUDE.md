@@ -62,5 +62,12 @@ API REST para gestionar roles y su asignación a usuarios, documentada con Swagg
 - Variables de entorno: `PORT`, `API_TOKEN`, `DATABASE_URL`.
 - Prisma 7 con driver adapter `@prisma/adapter-better-sqlite3`. El cliente se genera en `src/generated/prisma` (ignorado por git; `postinstall` lo regenera). Generador con `moduleFormat = "cjs"` e `importFileExtension = ""` para que ts-node y Jest lo carguen.
 
+## Deploy
+- Railway construye con el `Dockerfile` (`railway.json`: healthcheck `/health`, restart ON_FAILURE).
+- Volumen montado en `/data`; variables `API_TOKEN` y `DATABASE_URL=file:/data/prod.db`. `PORT` la inyecta Railway.
+- Al arrancar: `prisma migrate deploy` → seed compilado (`dist-seed/`) → `node dist/main` (`docker-entrypoint.sh`).
+- Guía: `docs/DEPLOY-RAILWAY.md`.
+- Ojo: no correr `npm run build` mientras el dueño tiene `start:dev` andando (borra `dist/`). Para verificar, `npx tsc -p tsconfig.build.json --noEmit`.
+
 ## Checklist
 Ver `PLAN.md`.
