@@ -44,8 +44,8 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] `addBearerAuth` para probar desde la UI
 
 ## 8. Tests
-- [ ] Unit tests de los services (crear rol, asignar, errores 404 / 409)
-- [ ] E2E con Supertest (401 sin token y el flujo completo) sobre una base SQLite de test
+- [x] Unit tests de los services (crear rol, asignar, errores 404 / 409)
+- [x] E2E con Supertest (401 sin token y el flujo completo) sobre una base SQLite de test
 
 ## 9. Extras: Docker y CI
 - [ ] `Dockerfile` multi-stage y `.dockerignore`

@@ -552,3 +552,77 @@ npm run start:dev
 
 ### Commit sugerido
 `Swagger en /docs: endpoints, esquemas, ejemplos, errores y autenticación Bearer`
+
+---
+
+## Paso 8: Tests
+
+### En una frase
+Escribimos **41 pruebas automáticas** que revisan, en segundos, que todo funcione: 23 prueban cada pieza por separado y 18 prueban la API entera como si fuera un cliente real.
+
+### ¿Para qué sirven los tests?
+Imaginate que cada vez que cambiás algo tuvieras que abrir Swagger y probar a mano los 9 endpoints con todos sus errores. Los tests hacen eso solos: corrés un comando y en 2 segundos te dicen si algo se rompió. Además, le demuestran al que evalúa que la API hace lo que dice.
+
+La consigna pide al menos 2. Hicimos más para cubrir cada regla importante.
+
+### Dos tipos de tests
+
+| | Unitarios | E2E (de punta a punta) |
+|---|---|---|
+| Qué prueban | Una pieza sola | La app entera |
+| Analogía | Probar el motor en el taller | Salir a manejar el auto |
+| Base de datos | No usan (se "simula") | Una base real, solo para tests |
+| Dónde están | Al lado del código (`*.spec.ts`) | En `test/` (`*.e2e-spec.ts`) |
+| Comando | `npm test` | `npm run test:e2e` |
+| Cantidad | 23 | 18 |
+
+### Tests unitarios (23)
+
+| Archivo | Qué revisa |
+|---|---|
+| `roles.service.spec.ts` | Crear un rol; `409` si el nombre existe; `404` si el rol no existe; al editar, `409` si el nombre lo usa otro rol, pero sí se puede guardar con su mismo nombre |
+| `users.service.spec.ts` | Asignar un rol; `404` si no existe el usuario o el rol; `409` si ya lo tenía; quitar un rol; `404` si no lo tenía |
+| `api-token.guard.spec.ts` | Pasa con el token correcto; `401` sin header, con token incorrecto o sin la palabra `Bearer`; las rutas `@Public()` pasan sin token |
+| `http-exception.filter.spec.ts` | Respeta los errores de Nest; traduce el duplicado de Prisma a `409`; ante un error inesperado responde `500` sin mostrar detalles |
+| `health.controller.spec.ts` | `/health` responde `status: ok` |
+
+**¿Cómo se prueba un service sin base de datos?** Con un **doble** (en inglés, *mock*). Es como un actor que reemplaza al verdadero en un ensayo: en vez del `PrismaService` real, le damos al service uno falso al que le decimos "cuando te pregunten por el rol 1, respondé que no existe". Así probamos **solo la lógica** del service (si lanza `404`, si lanza `409`) de forma rápida y sin depender de nada más.
+
+### Tests e2e (18)
+
+Levantan la **app completa**: base de datos, portero de formularios, patovica del token y filtro de errores. Le hacen pedidos HTTP reales con **Supertest** y siguen una historia de principio a fin:
+
+1. **Autenticación:** `401` sin token, `401` con token incorrecto, `/health` público.
+2. **Roles:** crear (`201`, y verifica que se sacan los espacios del nombre) → `400` si falta `name` → `400` con un campo desconocido → `409` con un nombre repetido → listar y obtener → `404` y `400` con ids inválidos → editar con `PATCH` (incluido borrar `scope` con `null`).
+3. **Usuarios y asignaciones:** listar los 5 usuarios → asignar el rol (`201`) → `409` al repetir → `404` con un usuario o rol inexistente → listar los roles del usuario → quitarlo (`204`) y verificar que ya no lo tiene → `404` al quitarlo de nuevo.
+
+**Una base solo para tests.** Los e2e **no tocan tu `dev.db`**. Usan su propia base, `test/e2e.db`:
+- `test/global-setup.ts` corre **una vez** antes de todo: borra la base de test anterior, la crea de cero con las migraciones y carga los 5 usuarios del seed. Así cada corrida arranca siempre igual.
+- `test/e2e-env.ts` fija `DATABASE_URL` y un `API_TOKEN` de prueba **antes** de que arranque la app. Por eso los tests funcionan aunque no tengas `.env` (por ejemplo, en GitHub Actions, en el paso 9).
+- `test/e2e.db` está en `.gitignore` (por la regla `*.db`).
+
+### Cómo correrlos
+```bash
+npm test            # unitarios (23)
+npm run test:e2e    # e2e (18)
+npm run test:cov    # unitarios + reporte de cobertura (qué % del código se probó)
+```
+
+Si todo está bien, vas a ver algo así:
+```
+Test Suites: 5 passed, 5 total
+Tests:       23 passed, 23 total
+```
+
+### Decisiones (para defender en la entrevista)
+- **¿Por qué los dos tipos?** Los unitarios son rápidos y señalan exactamente qué pieza falló. Los e2e garantizan que todas las piezas juntas funcionan (por ejemplo, que el guard, el filtro y la validación estén bien conectados). Se complementan.
+- **¿Por qué una base real en los e2e y no un doble?** Porque queremos probar también lo que hace la base: la migración, la clave doble de `UserRole` y los nombres únicos.
+- **¿Por qué los unitarios no cubren los controllers?** Los controllers no tienen lógica (solo pasan el pedido al service), así que los cubren los e2e, que los usan de verdad.
+
+### Arreglo de Swagger (hecho en este paso)
+En `/docs`, todos los errores mostraban **el mismo ejemplo**: un `404` "No existe un rol con id 99", incluso en la respuesta `401` de `GET /users`. Pasaba porque el ejemplo estaba fijo en la clase `ErrorResponseDto`, que comparten todos los errores.
+
+Ahora cada atajo (`ApiBadRequest`, `ApiNotFound`, `ApiConflict`, `ApiUnauthorized`) recibe **su propio ejemplo** (mensaje y ruta), y arma la respuesta completa con el código correcto. Lo verificamos recorriendo el JSON de `/docs-json`: las 22 respuestas de error de los 8 endpoints protegidos muestran el ejemplo que les corresponde.
+
+### Commit sugerido
+`Tests: unitarios de services, guard y filtro, y e2e del flujo completo con base de test`

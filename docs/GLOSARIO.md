@@ -171,6 +171,21 @@ Le permite a un test **hacer pedidos a la API** como si fuera un cliente real.
 - **Unitario**: probás **una pieza sola**, como probar el motor del auto en el taller.
 - **E2E (end-to-end, "de punta a punta")**: probás **todo junto**, como salir a manejar el auto entero.
 
+### Mock (doble)
+Una pieza **falsa** que reemplaza a la verdadera durante un test, como un actor de reemplazo en un ensayo. Le decimos qué responder ("si te preguntan por el usuario 99, decí que no existe") para probar solo la pieza que nos interesa. En Jest se crean con `jest.fn()`.
+
+### `describe` / `it` / `expect`
+Las palabras con las que se escriben los tests en Jest:
+- `describe('RolesService', ...)` agrupa pruebas de un mismo tema.
+- `it('lanza 404 si no existe', ...)` es una prueba, y se lee como una frase.
+- `expect(resultado).toBe(esperado)` es la verificación: "espero que esto sea aquello".
+
+### `beforeEach` / `beforeAll` / `globalSetup`
+Preparativos: `beforeEach` corre antes de **cada** prueba, `beforeAll` una vez antes de las de un archivo, y `globalSetup` una sola vez antes de **todos** los tests (lo usamos para armar la base de test).
+
+### Cobertura (coverage)
+Un reporte que dice **qué porcentaje del código se ejecutó** durante los tests. Sirve para encontrar partes que nadie prueba. Se ve con `npm run test:cov`.
+
 ---
 
 ## 7. Base de datos
