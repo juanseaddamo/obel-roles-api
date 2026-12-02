@@ -248,3 +248,77 @@ curl -X PATCH localhost:3000/roles/1 -H 'Content-Type: application/json' \
 
 ### Commit sugerido
 `Módulo de roles: crear, editar, listar y obtener por id`
+
+---
+
+## Paso 4: Usuarios y asignación de roles
+
+### En una frase
+Ahora se pueden **ver los usuarios** y **ponerles o sacarles roles**, que es el corazón de la consigna.
+
+### Las ventanillas
+
+| Pedido | Qué hace | Si sale bien |
+|---|---|---|
+| `GET /users` | Lista los 5 usuarios precargados | `200` + la lista |
+| `GET /users/1/roles` | Muestra los roles que tiene el usuario 1 | `200` + lista de roles (vacía si no tiene) |
+| `POST /users/1/roles/2` | Le da el rol 2 al usuario 1 | `201` + los roles del usuario, ya actualizados |
+| `DELETE /users/1/roles/2` | Le saca el rol 2 al usuario 1 | `204` (hecho, sin nada que mostrar) |
+
+### Qué pasa cuando algo sale mal
+
+| Situación | Respuesta |
+|---|---|
+| El usuario no existe (`/users/99/...`) | `404` "No existe un usuario con id 99" |
+| El rol no existe (`.../roles/99`) | `404` "No existe un rol con id 99" |
+| Le querés dar un rol que **ya tiene** | `409` "El usuario 1 ya tiene asignado el rol 1" |
+| Le querés sacar un rol que **no tiene** | `404` "El usuario 1 no tiene asignado el rol 1" |
+| El id no es un número (`/users/abc/roles`) | `400` |
+
+### Cómo está organizado
+```
+src/users/
+├── users.module.ts       ← la sección "usuarios" (usa la de roles)
+├── users.controller.ts   ← el mozo: las 4 ventanillas
+└── users.service.ts      ← el cocinero: buscar usuarios y asignar/quitar roles
+```
+
+### Cómo funciona una asignación (`POST /users/1/roles/2`)
+Es como anotar a un socio en una actividad del club:
+1. **¿Existe el socio?** El service busca el usuario 1. Si no está, `404`.
+2. **¿Existe la actividad?** Le pregunta al service de roles por el rol 2. Si no está, `404`.
+3. **¿Ya estaba anotado?** Busca en la planilla `UserRole` si ya existe la fila (usuario 1, rol 2). Si existe, `409`.
+4. **Lo anota.** Crea la fila en `UserRole`.
+5. **Devuelve cómo quedó.** Responde con la lista completa de roles del usuario, así el cliente ve el resultado sin hacer otro pedido.
+
+Quitar un rol (`DELETE`) sigue los mismos pasos 1 y 2. En el 3, si **no** estaba anotado, responde `404`. Si estaba, borra la fila y responde `204`.
+
+### Una sección usa a otra
+El service de usuarios necesita saber si un rol existe. En vez de repetir ese código, **le pide ayuda al service de roles**. Para que eso funcione:
+- `RolesModule` **exporta** su `RolesService` ("lo presto").
+- `UsersModule` **importa** `RolesModule` ("lo uso").
+- Nest se encarga de entregarle el `RolesService` al `UsersService` en su constructor (eso es la inyección de dependencias).
+
+Así, la regla "un rol que no existe da 404 con este mensaje" está escrita en un solo lugar.
+
+### Decisiones (para defender en la entrevista)
+- **¿Por qué las rutas son `/users/:userId/roles/:roleId`?** Porque en REST los roles de un usuario son un "sub-recurso" del usuario. La URL se lee como una frase: "los roles del usuario 1, el rol 2".
+- **¿Por qué el `POST` no lleva cuerpo?** Porque todo lo necesario (qué usuario y qué rol) ya está en la URL.
+- **¿Por qué `409` al repetir y no simplemente ignorarlo?** Porque así el cliente se entera de que no cambió nada, y es lo que pide la consigna en el manejo de errores.
+- **¿Por qué `204` al borrar?** Es el código estándar para "lo hice y no tengo nada que devolverte".
+- **¿Por qué chequear antes en vez de dejar que la base lo rechace?** Así cada error tiene un mensaje claro (si falta el usuario, el rol o la asignación). Igual, la base también lo impide por su cuenta (la clave doble de `UserRole`), y en el paso 5 vamos a traducir también ese caso a `409`, por si dos pedidos llegan exactamente al mismo tiempo.
+
+### Cómo probarlo
+```bash
+npm run start:dev
+
+curl localhost:3000/users
+curl -X POST localhost:3000/roles -H 'Content-Type: application/json' -d '{"name":"Admin"}'
+curl -X POST localhost:3000/users/1/roles/1     # asigna → 201
+curl -X POST localhost:3000/users/1/roles/1     # repetido → 409
+curl localhost:3000/users/1/roles               # lista
+curl -X DELETE localhost:3000/users/1/roles/1   # quita → 204
+```
+
+### Commit sugerido
+`Módulo de usuarios: listar usuarios y asignar, quitar y listar sus roles`

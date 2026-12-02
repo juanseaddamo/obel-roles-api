@@ -256,6 +256,12 @@ Una forma de **cortar** lo que se está haciendo y avisar que algo salió mal. S
 ### `PartialType`
 Una función que **copia un formulario (DTO) y marca todos sus campos como opcionales**. La usamos para que el formulario de editar salga del de crear, sin repetir código. Viene de `@nestjs/mapped-types`.
 
+### Sub-recurso
+Un recurso que "vive adentro" de otro. Los roles de un usuario se piden en `/users/1/roles`, como "los cajones del escritorio 1". La URL se lee como una frase.
+
+### Exportar e importar módulos
+Cuando una sección necesita una pieza de otra, la sección dueña la **exporta** ("la presto") y la otra la **importa** ("la uso"). Así `UsersModule` usa el `RolesService` sin copiar su código.
+
 ### class-validator
 El que **revisa el formulario**: si falta el nombre o mandaste un número donde iba texto, rechaza el pedido con un `400`.
 

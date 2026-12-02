@@ -24,10 +24,10 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] `GET /roles/:id` obtener (opcional de la consigna)
 
 ## 4. Usuarios y asignaciones
-- [ ] `GET /users` listar usuarios (extra)
-- [ ] `GET /users/:userId/roles` roles del usuario (opcional de la consigna)
-- [ ] `POST /users/:userId/roles/:roleId` asignar
-- [ ] `DELETE /users/:userId/roles/:roleId` quitar
+- [x] `GET /users` listar usuarios (extra)
+- [x] `GET /users/:userId/roles` roles del usuario (opcional de la consigna)
+- [x] `POST /users/:userId/roles/:roleId` asignar
+- [x] `DELETE /users/:userId/roles/:roleId` quitar
 
 ## 5. Validaciones y errores
 - [ ] DTOs con class-validator y `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`)
