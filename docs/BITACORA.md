@@ -488,3 +488,67 @@ openssl rand -hex 32
 
 ### Commit sugerido
 `Autenticación con token fijo: guard global Bearer contra API_TOKEN`
+
+---
+
+## Paso 7: Swagger (la documentación interactiva)
+
+### En una frase
+La API ahora tiene su **menú interactivo** en `/docs`: una página web que muestra cada ventanilla, qué datos pide, qué devuelve, qué errores puede dar, y tiene un botón para **probarla en el momento**.
+
+### Cómo se usa
+1. Levantás la app (`npm run start:dev`) y abrís **http://localhost:3000/docs**.
+2. Tocás **Authorize** (el candado de arriba a la derecha) y pegás el token (el `API_TOKEN` de tu `.env`). Se guarda aunque recargues la página.
+3. Abrís cualquier endpoint, tocás **Try it out**, completás los datos y **Execute**. Ves la respuesta real abajo.
+
+También está la versión "para máquinas" en **`/docs-json`**: el mismo menú en formato OpenAPI (JSON), que otras herramientas (Postman, generadores de código) pueden leer.
+
+### Qué muestra
+- Los endpoints agrupados en **Health**, **Roles** y **Users**, cada uno con un resumen en español.
+- Para cada uno: los parámetros (con ejemplo), el cuerpo que hay que mandar y **todas las respuestas posibles**: la buena (`200`/`201`/`204`) y los errores (`400`, `401`, `404`, `409`), con su descripción.
+- Los **esquemas** (la forma de los datos): `CreateRoleDto`, `UpdateRoleDto`, `RoleDto`, `UserDto`, `HealthStatus` y `ErrorResponseDto`, con ejemplos y reglas (qué campo es obligatorio, largo máximo).
+- El candado 🔒 en todos los endpoints que piden token. `/health` no lo tiene.
+
+### Cómo funciona
+Swagger no se escribe a mano: **Nest lo arma solo** leyendo etiquetas que pegamos en el código. Es como completar las fichas de cada plato para que el menú se imprima solo.
+
+| Etiqueta | Dónde | Para qué |
+|---|---|---|
+| `@ApiTags('Roles')` | Controller | Agrupa los endpoints en una sección |
+| `@ApiOperation({ summary })` | Método | El título del endpoint |
+| `@ApiOkResponse`, `@ApiCreatedResponse`… | Método | La respuesta buena y qué devuelve |
+| `@ApiBadRequest`, `@ApiNotFound`, `@ApiConflict` | Método | Los errores posibles (atajos nuestros) |
+| `@ApiBearerAuth()` | Controller | Marca que pide token (el candado) |
+| `@ApiProperty({ example })` | Campos de un DTO | Describe cada campo, con ejemplo |
+
+Importante: estas etiquetas **solo documentan**, no cambian lo que hace la API. Las reglas de validación siguen siendo las de class-validator.
+
+### Qué agregamos
+```
+src/
+├── swagger.ts                         ← arma el documento y lo sirve en /docs
+├── common/
+│   ├── dto/error-response.dto.ts      ← la forma del error, para mostrarla
+│   └── swagger/api-error.decorators.ts ← atajos para documentar errores en una línea
+├── roles/dto/role.dto.ts              ← cómo se ve un rol en las respuestas
+└── users/dto/user.dto.ts              ← cómo se ve un usuario en las respuestas
+```
+Y sumamos etiquetas `@Api...` en los controllers y en `CreateRoleDto`.
+
+**Un cambio chico:** `UpdateRoleDto` ahora usa el `PartialType` de `@nestjs/swagger` en vez del de `@nestjs/mapped-types`. Hace lo mismo (copia el formulario de crear con todo opcional), pero además le avisa a Swagger que los campos son opcionales. Por eso sacamos `@nestjs/mapped-types` de las dependencias.
+
+### Decisiones (para defender en la entrevista)
+- **¿Por qué etiquetas explícitas y no el "plugin" automático de Swagger?** Nest tiene un plugin que adivina parte de la documentación. Lo escribimos explícito para que se vea claro qué se documenta y para controlar los textos y ejemplos en español.
+- **¿Por qué DTOs de respuesta (`RoleDto`, `UserDto`)?** Prisma devuelve tipos de TypeScript, que desaparecen al compilar. Swagger necesita clases con etiquetas para poder dibujar la forma de la respuesta.
+- **¿Por qué `/docs` es público?** Lo pide la consigna ("accesible local y en producción"). La documentación no expone datos; para usar los endpoints igual hace falta el token.
+- **¿Por qué se configura en `main.ts` y no en `AppModule`?** Swagger se monta sobre la app ya creada. Por eso en los tests e2e (que crean la app de otra forma) no aparece, y no hace falta.
+
+### Cómo probarlo
+```bash
+npm run start:dev
+# Abrí http://localhost:3000/docs
+# Authorize → pegá tu API_TOKEN → probá POST /roles con "Try it out"
+```
+
+### Commit sugerido
+`Swagger en /docs: endpoints, esquemas, ejemplos, errores y autenticación Bearer`

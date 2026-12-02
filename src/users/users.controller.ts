@@ -7,41 +7,85 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
-import { Role, User } from '../generated/prisma/client';
+import {
+  ApiBadRequest,
+  ApiConflict,
+  ApiNotFound,
+  ApiUnauthorized,
+} from '../common/swagger/api-error.decorators';
+import { RoleDto } from '../roles/dto/role.dto';
+import { UserDto } from './dto/user.dto';
 import { UsersService } from './users.service';
+
+const userIdParam = ApiParam({ name: 'userId', type: Number, example: 1 });
+const roleIdParam = ApiParam({ name: 'roleId', type: Number, example: 1 });
 
 /**
  * Ventanillas HTTP de usuarios y asignaciones. Todas cuelgan de /users.
  */
+@ApiTags('Users')
+@ApiBearerAuth()
+@ApiUnauthorized()
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  // GET /users → lista los usuarios precargados
   @Get()
-  findAll(): Promise<User[]> {
+  @ApiOperation({ summary: 'Listar usuarios (precargados)' })
+  @ApiOkResponse({ description: 'Todos los usuarios', type: [UserDto] })
+  findAll(): Promise<UserDto[]> {
     return this.usersService.findAll();
   }
 
-  // GET /users/:userId/roles → roles que tiene un usuario
   @Get(':userId/roles')
-  findRoles(@Param('userId', ParseIdPipe) userId: number): Promise<Role[]> {
+  @ApiOperation({ summary: 'Listar los roles de un usuario' })
+  @userIdParam
+  @ApiOkResponse({ description: 'Roles del usuario', type: [RoleDto] })
+  @ApiBadRequest('El id no es un número entero')
+  @ApiNotFound('No existe un usuario con ese id')
+  findRoles(@Param('userId', ParseIdPipe) userId: number): Promise<RoleDto[]> {
     return this.usersService.findRoles(userId);
   }
 
-  // POST /users/:userId/roles/:roleId → asigna el rol (201) y devuelve los roles del usuario
   @Post(':userId/roles/:roleId')
+  @ApiOperation({
+    summary: 'Asignar un rol a un usuario',
+    description: 'Devuelve la lista actualizada de roles del usuario.',
+  })
+  @userIdParam
+  @roleIdParam
+  @ApiCreatedResponse({
+    description: 'Rol asignado. Roles actuales del usuario',
+    type: [RoleDto],
+  })
+  @ApiBadRequest('Algún id no es un número entero')
+  @ApiNotFound('No existe el usuario o el rol')
+  @ApiConflict('El usuario ya tiene ese rol')
   assignRole(
     @Param('userId', ParseIdPipe) userId: number,
     @Param('roleId', ParseIdPipe) roleId: number,
-  ): Promise<Role[]> {
+  ): Promise<RoleDto[]> {
     return this.usersService.assignRole(userId, roleId);
   }
 
-  // DELETE /users/:userId/roles/:roleId → quita el rol (204, sin cuerpo)
   @Delete(':userId/roles/:roleId')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Quitar un rol a un usuario' })
+  @userIdParam
+  @roleIdParam
+  @ApiNoContentResponse({ description: 'Rol quitado (sin cuerpo)' })
+  @ApiBadRequest('Algún id no es un número entero')
+  @ApiNotFound('No existe el usuario, el rol o la asignación')
   removeRole(
     @Param('userId', ParseIdPipe) userId: number,
     @Param('roleId', ParseIdPipe) roleId: number,

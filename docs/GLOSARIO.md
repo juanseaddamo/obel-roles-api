@@ -262,7 +262,16 @@ Un ataque que adivina un secreto **midiendo cuánto tarda** el servidor en respo
 Un tipo de token más avanzado, que trae datos adentro (quién sos, hasta cuándo vale) y está firmado para que no se pueda falsificar. Es lo que usaría un sistema con login real. Nosotros no lo usamos porque la consigna pide un token fijo.
 
 ### Swagger / OpenAPI
-Una **página web con el menú de la API**: lista cada ventanilla, qué datos pide, qué devuelve, y tiene un botón para probarla en el momento. Va a estar en `/docs`.
+Una **página web con el menú de la API**: lista cada ventanilla, qué datos pide, qué devuelve y qué errores puede dar, y tiene un botón para probarla en el momento. Está en `/docs`.
+- **OpenAPI** es el formato estándar (un JSON) que describe la API. Está en `/docs-json`.
+- **Swagger UI** es la página que dibuja ese JSON de forma linda e interactiva.
+- **`@nestjs/swagger`** es la pieza de Nest que arma el JSON leyendo las etiquetas `@Api...` del código.
+
+### Authorize / Try it out
+Botones de Swagger UI. **Authorize** guarda el token para que se mande en cada prueba. **Try it out** habilita completar los datos de un endpoint y ejecutarlo de verdad.
+
+### DTO de respuesta
+Una clase que describe **cómo se ve lo que devuelve** la API (por ejemplo, `RoleDto`). Hace falta porque Swagger solo puede dibujar clases con etiquetas, no los tipos de TypeScript.
 
 ### DTO
 El **formulario** que define qué datos tiene que mandar el cliente, como un formulario con casilleros obligatorios y opcionales.

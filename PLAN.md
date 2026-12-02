@@ -39,9 +39,9 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] Decorador `@Public()` para `/health`; `/docs` queda fuera del guard
 
 ## 7. Swagger
-- [ ] Servido en `/docs`
-- [ ] Todos los endpoints con DTOs, ejemplos y respuestas de error
-- [ ] `addBearerAuth` para probar desde la UI
+- [x] Servido en `/docs`
+- [x] Todos los endpoints con DTOs, ejemplos y respuestas de error
+- [x] `addBearerAuth` para probar desde la UI
 
 ## 8. Tests
 - [ ] Unit tests de los services (crear rol, asignar, errores 404 / 409)
