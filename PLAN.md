@@ -18,10 +18,10 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] `PrismaService` / `PrismaModule` reutilizable
 
 ## 3. Roles
-- [ ] `POST /roles` crear
-- [ ] `PATCH /roles/:id` editar
-- [ ] `GET /roles` listar
-- [ ] `GET /roles/:id` obtener (opcional de la consigna)
+- [x] `POST /roles` crear
+- [x] `PATCH /roles/:id` editar
+- [x] `GET /roles` listar
+- [x] `GET /roles/:id` obtener (opcional de la consigna)
 
 ## 4. Usuarios y asignaciones
 - [ ] `GET /users` listar usuarios (extra)

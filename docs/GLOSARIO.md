@@ -244,6 +244,18 @@ Una **página web con el menú de la API**: lista cada ventanilla, qué datos pi
 ### DTO
 El **formulario** que define qué datos tiene que mandar el cliente, como un formulario con casilleros obligatorios y opcionales.
 
+### PATCH vs. PUT
+Las dos sirven para modificar. `PUT` es "reemplazá todo" (mandás el objeto completo) y `PATCH` es "cambiá solo esto" (mandás únicamente lo que cambia). Usamos `PATCH`.
+
+### Pipe (`ParseIntPipe`)
+Un **filtro** por el que pasan los datos antes de llegar al controller. `ParseIntPipe` toma el id de la URL (que llega como texto, `"1"`) y lo convierte en número (`1`). Si no puede, por ejemplo con `"abc"`, rechaza el pedido con un `400`.
+
+### Excepciones (`NotFoundException`)
+Una forma de **cortar** lo que se está haciendo y avisar que algo salió mal. Si el service lanza `NotFoundException`, Nest arma solo la respuesta `404` con el mensaje. Hay una por cada error común: `BadRequestException` (400), `UnauthorizedException` (401), `ConflictException` (409).
+
+### `PartialType`
+Una función que **copia un formulario (DTO) y marca todos sus campos como opcionales**. La usamos para que el formulario de editar salga del de crear, sin repetir código. Viene de `@nestjs/mapped-types`.
+
 ### class-validator
 El que **revisa el formulario**: si falta el nombre o mandaste un número donde iba texto, rechaza el pedido con un `400`.
 

@@ -160,3 +160,91 @@ npm run db:studio          # abre la base en el navegador para verla
 
 ### Commit sugerido
 `Persistencia con Prisma y SQLite: esquema, migración inicial y seed de usuarios`
+
+---
+
+## Paso 3: Roles (crear, editar, listar y obtener)
+
+### En una frase
+Abrimos las primeras 4 ventanillas de verdad: ya se pueden **crear, ver y modificar roles** desde la API, y quedan guardados en la base.
+
+### Las ventanillas
+
+| Pedido | Qué hace | Respuesta si sale bien |
+|---|---|---|
+| `POST /roles` | Crea un rol nuevo | `201` + el rol creado |
+| `GET /roles` | Lista todos los roles | `200` + la lista |
+| `GET /roles/:id` | Muestra un rol (ej: `/roles/1`) | `200` + el rol |
+| `PATCH /roles/:id` | Modifica solo los campos que mandes | `200` + el rol actualizado |
+
+Si el rol no existe: `404` con el mensaje `"No existe un rol con id 99"`.
+Si el id no es un número (ej: `/roles/abc`): `400`.
+
+### Cómo está organizado
+```
+src/roles/
+├── roles.module.ts        ← la sección "roles" del restaurante
+├── roles.controller.ts    ← el mozo: recibe los pedidos HTTP
+├── roles.service.ts       ← el cocinero: la lógica y el acceso a la base
+└── dto/
+    ├── create-role.dto.ts ← el formulario para crear
+    └── update-role.dto.ts ← el formulario para editar
+```
+
+### Qué hace cada pieza
+
+**El controller (el mozo).** Cada método atiende una ventanilla. No piensa: recibe el pedido, saca los datos (el id de la URL, el cuerpo del pedido) y se los pasa al service.
+- `@Post()`, `@Get()`, `@Patch()` dicen qué verbo atiende cada método.
+- `@Body()` agarra los datos que mandó el cliente (el JSON).
+- `@Param('id', ParseIntPipe)` agarra el id de la URL y **lo convierte a número**. Si mandás `abc`, corta ahí con un `400`, antes de llegar a la base.
+
+**El service (el cocinero).** Acá está la lógica:
+- `create`: guarda el rol en la base.
+- `findAll`: trae todos, ordenados por id.
+- `findOne`: busca uno; si no lo encuentra, lanza `NotFoundException`, y Nest lo convierte solo en una respuesta `404`.
+- `update`: primero se fija que exista (si no, `404`) y después lo modifica.
+
+**Los DTOs (los formularios).** Dicen qué datos se pueden mandar:
+- `CreateRoleDto`: `name` (obligatorio), `description`, `type` y `scope` (opcionales).
+- `UpdateRoleDto`: los mismos campos, pero **todos opcionales**. No lo escribimos a mano: `PartialType(CreateRoleDto)` lo arma solo copiando el de crear y marcando todo como opcional. Así, si mañana se agrega un campo, se agrega en un solo lugar.
+
+### Cómo viaja un pedido
+```
+Cliente ──POST /roles {"name":"Admin"}──▶ RolesController.create()
+                                              │
+                                              ▼
+                                        RolesService.create()
+                                              │
+                                              ▼
+                                   prisma.role.create() ──▶ SQLite
+                                              │
+Cliente ◀──201 {"id":1,"name":"Admin",...}────┘
+```
+
+### ¿Por qué PATCH y no PUT?
+- `PUT` significa "reemplazá el rol entero": tendrías que mandar todos los campos.
+- `PATCH` significa "cambiá solo esto": mandás únicamente lo que querés modificar. Es más cómodo y es lo que pide la consigna ("editar un role").
+
+### Lo que todavía falta (a propósito)
+Hoy, si mandás un rol **sin nombre** o con un **nombre repetido**, la API responde `500` (error interno), que es feo y poco claro. Eso se arregla en el **paso 5**, donde agregamos:
+- La revisión del formulario (`400` si falta el nombre o viene mal).
+- El aviso de nombre duplicado (`409`).
+
+Lo dejamos para ese paso porque ahí armamos todo el manejo de errores junto y con el mismo formato.
+
+### Cómo probarlo
+```bash
+npm run start:dev
+
+curl -X POST localhost:3000/roles -H 'Content-Type: application/json' \
+  -d '{"name":"Admin","description":"Acceso total","type":"system","scope":"global"}'
+
+curl localhost:3000/roles
+curl localhost:3000/roles/1
+
+curl -X PATCH localhost:3000/roles/1 -H 'Content-Type: application/json' \
+  -d '{"description":"Acceso total al sistema"}'
+```
+
+### Commit sugerido
+`Módulo de roles: crear, editar, listar y obtener por id`
