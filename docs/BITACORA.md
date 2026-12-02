@@ -715,7 +715,7 @@ Escribimos la **carta de presentación** del proyecto (el README) y dejamos todo
 
 ### El README
 Es lo primero que ve cualquiera que abra el repo (incluido quien evalúa). Responde, en orden:
-1. **Qué es** y el link a producción (queda con `TODO` hasta que publiquemos).
+1. **Qué es** y el link a producción.
 2. **Qué hace** y con qué **stack**.
 3. **Endpoints**, con sus códigos de respuesta y errores, y el **formato de error**.
 4. **Cómo correrlo**: en local paso a paso y con Docker.
@@ -742,3 +742,23 @@ El volumen es el único disco que **no se borra** entre deploys, y está montado
 
 ### Commit sugerido
 `README completo y configuración de deploy en Railway`
+
+### Publicación
+Publicado en **https://obel-roles-api-production.up.railway.app** (Swagger en `/docs`). Lo verificamos: `/health` responde `200`, `/docs` carga, y sin token (o con uno incorrecto) la API responde `401`. El link quedó en el README.
+
+---
+
+## Paso 11: Guion de presentación
+
+### En una frase
+Armamos `docs/PRESENTACION.md`: el **paso a paso de la demo**, con qué mostrar y qué decir en cada momento, marcando qué requisito de la consigna cubre cada parte.
+
+### Qué tiene
+1. **Checklist previo**: pestañas abiertas, el token a mano, "despertar" la app.
+2. **El recorrido** (15 a 20 minutos): introducción → README → demo en vivo en Swagger (401, crear, errores, editar, asignar y quitar) → código → tests → deploy → cierre.
+3. **Tabla de la consigna**: cada requisito y en qué momento de la demo se muestra.
+4. **Preguntas probables** con respuestas cortas.
+5. **Plan B** por si algo falla en vivo.
+
+### Commit sugerido
+`Link de producción en el README y guion de presentación`

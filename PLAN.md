@@ -54,7 +54,7 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 ## 10. README y deploy en Railway
 - [x] README en español: descripción, stack, cómo correrlo, env vars, tests, ejemplos curl, decisiones de diseño
 - [x] Guía de deploy en Railway: env vars, volumen para SQLite, migraciones al arrancar
-- [ ] Verificar API y `/docs` en producción y sumar el link al README
+- [x] Verificar API y `/docs` en producción y sumar el link al README
 
 ## 11. Guion de presentación
-- [ ] `docs/PRESENTACION.md`: qué mostrar y qué decir, cubriendo cada punto de la consigna
+- [x] `docs/PRESENTACION.md`: qué mostrar y qué decir, cubriendo cada punto de la consigna

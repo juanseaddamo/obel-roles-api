@@ -1,5 +1,7 @@
 # Guía de deploy en Railway
 
+> ✅ Publicado en https://obel-roles-api-production.up.railway.app (Swagger en `/docs`).
+
 Paso a paso para publicar la API en Railway con tu cuenta. Tarda unos 10 minutos.
 
 ## Qué vamos a armar
@@ -77,7 +79,7 @@ Y abrí `URL/docs` en el navegador: tiene que aparecer Swagger. Probá **Authori
 
 ## Paso 6: Sumar el link al README
 
-Pasame la URL y la agrego a la sección "Producción" del README (o reemplazá vos los `TODO` de esa sección).
+Poné la URL en la sección "Producción" del README.
 
 ## Si algo falla
 

@@ -8,11 +8,11 @@ API REST para gestionar **roles** y su **asignación a usuarios**, documentada c
 
 | | URL |
 |---|---|
-| API | `TODO: URL de Railway` |
-| Swagger | `TODO: URL de Railway` + `/docs` |
-| Healthcheck | `TODO: URL de Railway` + `/health` |
+| API | https://obel-roles-api-production.up.railway.app |
+| Swagger | https://obel-roles-api-production.up.railway.app/docs |
+| Healthcheck | https://obel-roles-api-production.up.railway.app/health |
 
-Para usar la API en producción hace falta el token (`API_TOKEN`), que se comparte por separado.
+Para usar los endpoints en producción hace falta el token (`API_TOKEN`), que **se entrega por separado** y no está en el repositorio. En Swagger: **Authorize** → pegar el token → **Try it out** → **Execute**.
 
 ## Qué hace
 
@@ -203,3 +203,4 @@ En [`docs/`](docs/) está la documentación de cómo se construyó el proyecto:
 - [`GLOSARIO.md`](docs/GLOSARIO.md): cada tecnología y término, explicado desde cero.
 - [`CONCEPTOS-NEST.md`](docs/CONCEPTOS-NEST.md): los conceptos de NestJS.
 - [`DEPLOY-RAILWAY.md`](docs/DEPLOY-RAILWAY.md): la guía de deploy.
+- [`PRESENTACION.md`](docs/PRESENTACION.md): el guion de la demo.
