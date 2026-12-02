@@ -1,290 +1,301 @@
-# Glosario: el ecosistema Node explicado desde Java
+# Glosario: todo explicado desde cero
 
-Cada término que usamos en el proyecto, explicado desde cero y con su equivalente en el mundo Java / Spring. Si en algún paso aparece una palabra que no está acá, se agrega.
-
----
-
-## 1. El mapa general
-
-| Mundo Node (este proyecto) | Mundo Java | En una frase |
-|---|---|---|
-| **Node.js** | JVM (la máquina virtual de Java) | El programa que ejecuta el código |
-| **JavaScript** | Java (el lenguaje) | El lenguaje que entiende Node |
-| **TypeScript** | Java con tipos (lo que te da el compilador) | JavaScript con tipos; se compila a JavaScript |
-| **npm** | Maven / Gradle | Descarga librerías y corre tareas |
-| **package.json** | `pom.xml` / `build.gradle` | Lista de dependencias y comandos del proyecto |
-| **package-lock.json** | No hay equivalente exacto (sería un pom con *todas* las versiones congeladas) | Fija las versiones exactas de todo lo instalado |
-| **node_modules/** | `~/.m2/repository` (pero dentro del proyecto) | Carpeta donde se descargan las librerías |
-| **npmjs.com** | Maven Central | Repositorio público de librerías |
-| **NestJS** | Spring Boot | El framework para armar la API |
-| **Express** | Tomcat / Servlet API | El servidor HTTP que Nest usa por debajo |
-| **Jest** | JUnit + Mockito | Framework de tests |
-| **Supertest** | MockMvc / RestAssured | Hacer requests HTTP en los tests |
-| **ESLint** | Checkstyle / SonarLint / PMD | Detecta errores y malas prácticas en el código |
-| **Prettier** | El "Reformat Code" de IntelliJ, pero automático y con reglas fijas | Formatea el código |
-| **Prisma** | Spring Data JPA + Hibernate | Acceso a base de datos (ORM) |
-| **SQLite** | H2 en modo archivo | Base de datos que es un solo archivo, sin servidor |
-| **.env** | `application.properties` (los valores de *este* entorno) | Variables de configuración |
-| **dist/** | `target/` | Carpeta con el código compilado |
+Cada palabra rara que aparece en el proyecto, explicada simple, como si nunca hubieras programado en esto. Cuando suma, al final va un 💡 con su equivalente en Java, solo como dato extra.
 
 ---
 
-## 2. Lenguaje y runtime
+## La idea general: ¿qué estamos construyendo?
 
-### Node.js
-Es un programa que **ejecuta JavaScript fuera del navegador**. Cumple el mismo rol que la JVM: vos escribís código, y Node lo corre. Cuando hacés `node dist/main.js` es como hacer `java -jar app.jar`.
+Una **API** es como un **mozo de restaurante**. Vos (el cliente) no entrás a la cocina: le pedís algo al mozo ("dame la lista de roles"), el mozo va a la cocina (el servidor y la base de datos) y te trae la respuesta.
 
-Usamos **Node 24**. La versión está fijada en `.node-version` y en el campo `engines` de `package.json`, como cuando en Maven fijás `<java.version>21</java.version>`.
+Nuestra API maneja dos cosas:
+- **Roles**: etiquetas de permisos, como "Administrador" o "Editor".
+- **Usuarios**: personas a las que les ponemos o sacamos esos roles.
+
+---
+
+## 1. El lenguaje y el motor
 
 ### JavaScript
-El lenguaje que entiende Node. Es dinámico: las variables no tienen tipo fijo, así que muchos errores aparecen recién al ejecutar.
+Es un **idioma** para darle instrucciones a la computadora. Nació para hacer páginas web interactivas, pero hoy se usa para todo.
 
-### TypeScript (TS)
-Es **JavaScript + tipos**. Escribís clases, interfaces, tipos y genéricos, muy parecido a Java, y el compilador (`tsc`) te avisa los errores antes de correr. Después lo **traduce a JavaScript**, que es lo que realmente ejecuta Node.
+### TypeScript
+Es **JavaScript con etiquetas**. Imaginate una caja de mudanza: en JavaScript las cajas no dicen qué tienen adentro, así que podés meter un plato donde esperabas un libro y te enterás cuando se rompe. En TypeScript cada caja tiene una etiqueta ("acá van números", "acá va texto"), y si metés algo equivocado te avisa **antes** de ejecutar.
 
-| TypeScript | Java |
-|---|---|
-| `.ts` | `.java` |
-| `tsc` (el compilador) | `javac` |
-| `.js` generado en `dist/` | `.class` en `target/` |
-| `tsconfig.json` | Opciones del compilador en el `pom.xml` |
-| `interface`, `class`, `private`, genéricos `<T>` | Igual que en Java |
-| `string`, `number`, `boolean` | `String`, `int`/`double`, `boolean` |
-| `foo?: string` (opcional) | Un campo que puede ser `null` / `Optional<String>` |
+La computadora no entiende TypeScript directamente: primero se **traduce** a JavaScript (eso es **compilar**) y después se ejecuta.
 
-Una diferencia importante: en TypeScript los tipos **desaparecen al compilar**. En runtime no existen (no hay reflection de tipos como en Java). Por eso Nest usa **decoradores** para guardar esa información.
+💡 Java: es muy parecido a Java en estilo (clases, tipos, interfaces).
+
+### Node.js
+Es el **motor** que hace andar el código JavaScript en una computadora o un servidor. Si JavaScript es la nafta, Node es el motor del auto. Cuando hacemos `node dist/main.js`, le decimos al motor: "arrancá este programa".
+
+Usamos **Node 24**. Está anotado en `.node-version` para que todos (tu compu, Railway) usen la misma versión.
+
+💡 Java: cumple el rol de la JVM.
+
+### Compilar / `dist/`
+**Compilar** es traducir el código que escribimos (TypeScript, en `src/`) a uno que el motor entiende (JavaScript). El resultado queda en la carpeta **`dist/`**. Esa carpeta no se sube a git porque se puede regenerar cuando quieras con `npm run build`.
+
+💡 Java: `dist/` es como la carpeta `target/`.
 
 ### Decoradores (`@Algo()`)
-Son el equivalente de las **anotaciones** de Java. `@Controller('health')` en Nest es como `@RestController @RequestMapping("/health")` en Spring. Se escriben igual, con `@`, pero en TS llevan paréntesis porque en realidad son funciones.
+Son **etiquetas** que se le pegan a una clase o a una función para decirle al framework qué es. Por ejemplo, `@Controller('health')` significa "esta clase atiende los pedidos que llegan a /health".
 
-### `async` / `await` y Promesas
-Node corre en **un solo hilo** y no se bloquea esperando cosas lentas (la base de datos, la red). En vez de eso, esas operaciones devuelven una **Promise**: una "promesa" de que el resultado va a llegar después.
-- `Promise<User>` es parecido a `CompletableFuture<User>` en Java.
-- `await` significa "esperá a que esto termine y dame el resultado", pero sin bloquear el hilo.
-- Una función que usa `await` se marca como `async`.
+💡 Java: son las anotaciones (`@RestController`, `@Service`...).
 
-```ts
-async function findUser(id: number): Promise<User> {
-  const user = await prisma.user.findUnique({ where: { id } }); // no bloquea
-  return user;
-}
-```
+### `async` / `await` (esperar sin trabarse)
+Algunas tareas tardan, como preguntarle algo a la base de datos. Node no se queda parado esperando: es como pedir comida en un local con **un buzzer** (esos que vibran cuando tu pedido está listo). Mientras tanto atiende a otros. `await` significa "esperá a que vibre el buzzer y dame el resultado", y `async` marca una función que usa esa espera.
 
-### ESM y CommonJS (sistemas de módulos)
-Son dos formas de **importar código de otro archivo** en JavaScript (como los `import` de Java, pero con dos estándares distintos por razones históricas).
-- **CommonJS (CJS)**: el sistema viejo de Node (`require(...)`). Sigue siendo el más compatible.
-- **ESM (ES Modules)**: el estándar moderno (`import ... from ...`).
-
-En nuestro código **siempre escribimos `import`**. TypeScript lo compila a CommonJS porque así configuramos el proyecto. ¿Por qué importa? Porque **Nest 12 viene empaquetado como ESM** y Jest, en un proyecto CommonJS, necesita un flag extra (`--experimental-vm-modules`) para poder cargarlo. Es un detalle de configuración; no cambia nada de cómo escribimos el código.
+### ESM y CommonJS
+Son **dos formas de conectar archivos** entre sí (que un archivo pueda usar código de otro). Existen dos por razones históricas, como los enchufes de dos y tres patas. Nosotros escribimos siempre `import`, y la herramienta lo adapta. Solo importa por un detalle: Nest 12 usa el enchufe nuevo (ESM) y para que los tests lo puedan usar les agregamos un "adaptador" (`--experimental-vm-modules`).
 
 ---
 
-## 3. Herramientas de build y dependencias
+## 2. Las herramientas para armar el proyecto
 
-### npm (Node Package Manager)
-Es **Maven**. Hace tres cosas:
-1. **Instala dependencias**: `npm install` es como `mvn dependency:resolve`. Lee `package.json` y descarga todo en `node_modules/`.
-2. **Agrega dependencias**: `npm install @nestjs/config` es como sumar un `<dependency>` al pom y descargarla.
-3. **Corre comandos (scripts)**: `npm run build`, `npm test`. Son como los goals de Maven (`mvn package`, `mvn test`).
+### npm
+Es el **almacén de piezas** del proyecto. En vez de escribir todo desde cero, usamos piezas que ya hizo otra gente (llamadas **paquetes** o **librerías**). npm las descarga, las guarda y además ejecuta comandos.
+- `npm install` → "traeme todas las piezas que necesita el proyecto".
+- `npm install algo` → "agregá esta pieza nueva".
+- `npm run build` / `npm test` → "ejecutá esta tarea".
+
+💡 Java: es Maven o Gradle.
 
 ### package.json
-Es el **`pom.xml`** del proyecto. Tiene:
-- `name`, `version`, `description`: como `<artifactId>`, `<version>`, `<description>`.
-- `dependencies`: librerías que la app necesita en producción (como `<scope>compile</scope>`).
-- `devDependencies`: librerías que solo se usan para desarrollar o testear (como `<scope>test</scope>` o plugins de build). Ej: Jest, ESLint, TypeScript.
-- `scripts`: los comandos del proyecto (ver tabla abajo).
-- `engines`: la versión de Node requerida.
+La **lista de compras y el manual de instrucciones** del proyecto. Dice cómo se llama, qué piezas necesita y qué comandos tiene.
+- `dependencies`: piezas que la app necesita para funcionar.
+- `devDependencies`: piezas que solo usamos mientras programamos (para testear, revisar el código, etc.).
+- `scripts`: atajos de comandos (`npm run start:dev`, `npm test`...).
 
-Las versiones se escriben como `^12.0.1`. El `^` significa "acepto cualquier 12.x.x igual o más nueva", similar a un rango de versión en Maven.
+💡 Java: es el `pom.xml`.
 
 ### package-lock.json
-Archivo **generado automáticamente** que anota la versión **exacta** de cada librería instalada, incluidas las dependencias de las dependencias. Garantiza que en tu compu, en GitHub Actions y en Railway se instale exactamente lo mismo. **Se commitea siempre** y no se edita a mano.
+Una **foto exacta** de las versiones de todas las piezas instaladas. Así, tu compu, GitHub y Railway instalan exactamente lo mismo, y no pasa el clásico "en mi compu andaba". Se genera solo, **se sube a git** y nunca se edita a mano.
 
 ### node_modules/
-La carpeta donde npm descarga las librerías. Es como el `~/.m2`, pero **dentro de cada proyecto**. Pesa mucho, **nunca se commitea** (está en `.gitignore`) y se regenera con `npm install`.
+El **depósito** donde npm guarda las piezas descargadas. Pesa muchísimo y **nunca se sube a git**: cualquiera lo recrea con `npm install`.
 
 ### npx
-Ejecuta una herramienta de npm sin instalarla globalmente. `npx @nestjs/cli new` es como usar el Spring Initializr desde la terminal.
+Ejecuta una herramienta de npm sin instalarla para siempre, como alquilar una herramienta en vez de comprarla.
 
-### Scripts del proyecto
+### Los comandos del proyecto
 
-| Comando | Qué hace | Equivalente Java |
-|---|---|---|
-| `npm install` | Descarga dependencias | `mvn dependency:resolve` |
-| `npm run build` | Compila TS a JS en `dist/` | `mvn compile` / `package` |
-| `npm run start:dev` | Levanta la API y la reinicia al guardar cambios | Spring Boot DevTools |
-| `npm run start:prod` | Corre lo compilado (`node dist/main`) | `java -jar target/app.jar` |
-| `npm test` | Tests unitarios | `mvn test` |
-| `npm run test:e2e` | Tests end-to-end | `mvn verify` con tests de integración |
-| `npm run lint` | Revisa estilo y errores | `mvn checkstyle:check` |
-| `npm run format` | Formatea el código | Reformat Code de IntelliJ |
+| Comando | Qué hace |
+|---|---|
+| `npm install` | Descarga las piezas (y genera el cliente de Prisma) |
+| `npm run start:dev` | Levanta la API y la reinicia sola cada vez que guardás un cambio |
+| `npm run build` | Compila a `dist/` |
+| `npm run start:prod` | Arranca la versión compilada (la que se usa en producción) |
+| `npm test` | Corre los tests unitarios |
+| `npm run test:e2e` | Corre los tests de punta a punta |
+| `npm run lint` | Revisa el código buscando errores y desprolijidades |
+| `npm run db:migrate` | Aplica cambios a la estructura de la base (en tu compu) |
+| `npm run db:seed` | Carga los usuarios de ejemplo |
+| `npm run db:studio` | Abre una página web para ver la base de datos |
 
 ---
 
-## 4. Framework
+## 3. El framework
 
-### NestJS
-Es **el Spring Boot de Node**. Está muy inspirado en Spring: módulos, inyección de dependencias, controllers, services y decoradores. Te da estructura y convenciones, en lugar de que armes todo a mano. Además es el stack que usa Obel. La comparación detallada está en [`CONCEPTOS-NEST.md`](CONCEPTOS-NEST.md).
+### Framework
+Un **kit con estructura armada**. En vez de construir una casa ladrillo por ladrillo, te dan las paredes y los caños puestos, y vos decidís dónde va cada cosa. Te ahorra trabajo y hace que todos los proyectos se organicen parecido.
 
-### Nest CLI (`@nestjs/cli`)
-Herramienta de línea de comandos que **genera el proyecto** y archivos sueltos (módulos, controllers, services). Es como Spring Initializr más los generadores de código de IntelliJ. También compila (`nest build`) y levanta la app (`nest start`).
+### NestJS (Nest)
+El framework que usamos para la API. Organiza el código en piezas con roles claros (ver abajo). Es lo que usa Obel.
+
+💡 Java: es el Spring Boot de Node.
+
+### Las piezas de Nest
+Siguiendo con el restaurante:
+- **Controller**: el **mozo**. Recibe el pedido (`GET /roles`), se lo pasa a quien corresponde y devuelve la respuesta.
+- **Service**: el **cocinero**. Tiene la lógica: qué hacer, qué validar, qué buscar en la base.
+- **Módulo**: una **sección del restaurante** (la parrilla, la cafetería). Agrupa el mozo y el cocinero de un mismo tema: el módulo de roles, el de usuarios, el de health.
+- **Inyección de dependencias**: el mozo no contrata al cocinero; el **gerente (Nest)** ya se lo asigna. Cada clase dice "necesito un PrismaService" y Nest se lo entrega armado.
+
+### Nest CLI
+Un programa que **genera el esqueleto del proyecto** con un comando. El esqueleto inicial se llama **scaffold**.
 
 ### Express
-El **servidor HTTP** que corre debajo de Nest. Nest lo usa, igual que Spring Boot usa Tomcat embebido. Casi nunca lo tocamos directo.
-
-### Scaffold / boilerplate
-El "esqueleto" inicial que genera el CLI: archivos base, configuración y un ejemplo. Es lo mismo que te da Spring Initializr al descargar el zip.
-
-### Módulo, Controller, Service, Provider
-Ver [`CONCEPTOS-NEST.md`](CONCEPTOS-NEST.md). En corto: **módulo** ≈ `@Configuration`, **controller** ≈ `@RestController`, **service/provider** ≈ `@Service`/`@Component`.
-
-### `@nestjs/config`
-Librería oficial de Nest para leer configuración del archivo `.env`. Equivale al soporte de `application.properties` + `@Value` de Spring.
+El **servidor web** que corre por debajo de Nest: el que efectivamente escucha en un puerto y recibe los pedidos. Nest lo usa, pero casi nunca lo tocamos.
 
 ---
 
-## 5. Configuración
+## 4. Configuración
 
 ### Variables de entorno
-Valores que se le pasan al programa **desde afuera**, sin estar en el código: el puerto, el token, la URL de la base. En Java las leés con `System.getenv("PORT")`; en Node, con `process.env.PORT`. Así el mismo código corre en tu compu y en producción con distinta configuración.
+Datos que le pasamos al programa **desde afuera**, sin escribirlos en el código: el puerto, la contraseña, dónde está la base. Así, el mismo programa funciona en tu compu y en internet, cambiando solo esos valores. Es como un control remoto universal: es el mismo aparato, pero se configura distinto en cada casa.
 
 ### .env
-Archivo de texto con variables `CLAVE=valor`, que se cargan al arrancar. Es como tu `application.properties` local. **No se commitea**, porque puede tener secretos.
+Un archivo de texto con esas variables (`CLAVE=valor`). Como tiene secretos, **no se sube a git**.
 
 ### .env.example
-Una **copia del `.env` sin secretos**, que **sí** se commitea. Le dice a cualquiera que clone el repo qué variables necesita. Se usa así: `cp .env.example .env` y después se completan los valores.
+Una **copia del .env sin los secretos**, que **sí** se sube. Le avisa a quien clone el repo qué variables tiene que completar.
 
-### Variables de este proyecto
-- `PORT`: puerto HTTP (por defecto 3000, como el 8080 de Spring).
-- `API_TOKEN`: el token secreto que la API va a exigir en el header `Authorization`.
-- `DATABASE_URL`: dónde está el archivo de SQLite (llega en el paso 2).
+### Nuestras variables
+- `PORT`: la "puerta" por la que la API escucha (3000 por defecto).
+- `API_TOKEN`: la contraseña que hay que mandar para usar la API.
+- `DATABASE_URL`: dónde está el archivo de la base de datos.
+
+### `@nestjs/config`
+La pieza de Nest que lee el `.env` y deja esos valores disponibles en toda la app.
 
 ---
 
-## 6. Calidad de código
+## 5. Revisar y ordenar el código
 
-### Linter / ESLint
-Un **linter** lee tu código sin ejecutarlo y marca errores probables y malas prácticas (una promesa que no esperaste, una variable sin usar). **ESLint** es el linter estándar de JavaScript/TypeScript, como **Checkstyle o SonarLint** en Java. Se configura en `eslint.config.mjs`.
+### ESLint (linter)
+Un **corrector ortográfico para código**. Lee el código sin ejecutarlo y subraya errores probables o malas prácticas, como "te olvidaste de esperar esta respuesta" o "esta variable no se usa".
 
 ### Prettier
-**Formateador automático**: comillas, indentación, comas, largo de línea. Elimina las discusiones de estilo: el código queda igual sin importar quién lo escriba. Se configura en `.prettierrc` (usamos comillas simples y coma final). Está integrado en ESLint, así que `npm run lint` también avisa si algo está mal formateado.
+Un **acomodador automático**: deja todo el código con el mismo formato (comillas, espacios, sangría). Así se lee igual sin importar quién lo escribió, y nadie discute por estilo.
 
 ### oxlint
-Otro linter, más nuevo y rápido, que el CLI de Nest 12 trae por defecto. Lo **reemplazamos por ESLint** porque es el estándar que conocen casi todos los equipos.
+Otro corrector, más nuevo, que trae Nest por defecto. Lo cambiamos por ESLint porque es el que conoce casi todo el mundo.
 
 ---
 
-## 7. Tests
+## 6. Tests
+
+### Test
+Un **programa que prueba otro programa**. En lugar de probar a mano cada vez, escribís "si pido /health, tiene que responder ok" y la computadora lo verifica sola en segundos.
 
 ### Jest
-El framework de tests más usado en Node. Cumple el rol de **JUnit + Mockito juntos**: corre los tests, tiene aserciones (`expect(x).toBe(y)`, como `assertEquals`) y permite crear mocks.
+La herramienta que **corre los tests** y te dice cuáles pasaron y cuáles fallaron.
 
-| Jest | JUnit |
-|---|---|
-| `describe('...', () => { })` | Una clase de test |
-| `it('...', () => { })` / `test(...)` | Un método `@Test` |
-| `beforeEach` / `beforeAll` | `@BeforeEach` / `@BeforeAll` |
-| `expect(a).toBe(b)` | `assertEquals(b, a)` |
-| `jest.fn()` | `Mockito.mock(...)` |
-
-Los archivos de test terminan en `.spec.ts` (unitarios, al lado del código) o `.e2e-spec.ts` (end-to-end, en `test/`).
-
-### ts-jest
-Plugin que le permite a Jest correr archivos TypeScript directamente, sin compilarlos antes.
+💡 Java: JUnit + Mockito.
 
 ### Supertest
-Librería para **hacer requests HTTP a la app dentro de un test**: `request(app).get('/health').expect(200)`. Equivale a **MockMvc** o **RestAssured**.
+Le permite a un test **hacer pedidos a la API** como si fuera un cliente real.
 
 ### Test unitario vs. e2e
-- **Unitario**: prueba una clase aislada (ej: un service, con sus dependencias mockeadas). Rápido.
-- **E2E (end-to-end)**: levanta la app completa y le pega por HTTP, como lo haría un cliente real. Equivale a un `@SpringBootTest` con MockMvc.
+- **Unitario**: probás **una pieza sola**, como probar el motor del auto en el taller.
+- **E2E (end-to-end, "de punta a punta")**: probás **todo junto**, como salir a manejar el auto entero.
 
 ---
 
-## 8. Base de datos (paso 2)
+## 7. Base de datos
+
+### Base de datos
+Un **archivero ordenado** donde la app guarda información para que no se pierda cuando se apaga. Adentro hay **tablas**, que son como planillas de Excel: columnas (nombre, email) y filas (cada usuario).
+
+### SQL
+El **idioma** que se usa para pedirle cosas a una base de datos: "dame todos los usuarios", "guardá este rol".
 
 ### SQLite
-Una base de datos SQL completa que vive en **un solo archivo** (ej: `dev.db`), sin servidor que instalar. Es como **H2 en modo archivo**. Ideal para un challenge: persistencia real con cero infraestructura.
+Una base de datos que entra **en un solo archivo** (en nuestro caso `dev.db`). No hay que instalar ni prender ningún servidor aparte: es como un cuaderno en vez de una biblioteca entera. Perfecta para un proyecto chico.
 
-### Prisma
-El **ORM** que vamos a usar, como **JPA + Hibernate**. Tiene tres partes:
-- **`schema.prisma`**: donde definís las tablas (modelos). Es como tus clases `@Entity`, pero en un archivo propio.
-- **Prisma Client**: código generado a partir del schema, con métodos tipados (`prisma.role.findMany()`). Es como un `JpaRepository` ya armado para cada entidad.
-- **Prisma Migrate**: genera y aplica los scripts SQL de cambios de esquema. Es como **Flyway o Liquibase**.
+💡 Java: parecido a H2 en modo archivo.
+
+### Prisma (ORM)
+Un **traductor** entre nuestro código y la base de datos. En vez de escribir SQL a mano, escribimos `prisma.user.findMany()` ("buscame todos los usuarios") y Prisma lo traduce a SQL. Además, como sabe qué tablas y columnas hay, te avisa si pedís algo que no existe.
+
+Prisma tiene varias partes:
+- **`schema.prisma`**: el **plano de la base**. Ahí dibujamos las tablas y cómo se relacionan.
+- **Prisma Client**: el código que Prisma **genera** a partir del plano, con funciones listas para usar. Se guarda en `src/generated/` y no se sube a git, porque se regenera con `npm install`.
+- **Prisma Migrate**: el encargado de **aplicar los cambios del plano** a la base real.
+
+💡 Java: Prisma cumple el rol de JPA/Hibernate, y `schema.prisma` el de las clases `@Entity`.
+
+### Driver adapter
+El **cable** que conecta Prisma con un tipo de base en particular. Para SQLite usamos `@prisma/adapter-better-sqlite3`, que usa por debajo la librería `better-sqlite3`.
 
 ### Migración
-Un script SQL versionado que lleva la base de un estado al siguiente (crear tabla, agregar columna). Igual que en Flyway.
+Un **registro de cambios** de la estructura de la base, como el historial de reformas de una casa: "1) se construyeron las tablas de roles y usuarios; 2) se agregó tal columna". Cada migración es un archivo SQL guardado en `prisma/migrations/`. Así, cualquier base (tu compu, Railway) se puede llevar al mismo estado aplicando las reformas en orden.
 
-### Seed
-Script que **carga datos iniciales** en la base (los usuarios precargados que pide la consigna). Es como un `data.sql` o un `CommandLineRunner` que inserta datos al arrancar.
+💡 Java: es lo que hacen Flyway o Liquibase.
+
+### Seed (semilla)
+Un script que **carga datos iniciales** en la base. En nuestro caso, los 5 usuarios precargados que pide la consigna. Es como dejar la heladera con lo básico antes de mudarte.
+
+### Relación muchos a muchos
+Un usuario puede tener **muchos** roles, y un rol puede estar en **muchos** usuarios. Para anotarlo se usa una **tabla intermedia** (`UserRole`), donde cada fila dice "el usuario X tiene el rol Y". Es como la lista de inscriptos de un club: ni la ficha del socio ni la de la actividad, sino la planilla que une las dos.
+
+### Clave primaria / única
+- **Clave primaria (`@id`)**: el número de documento de cada fila. No se repite nunca.
+- **Única (`@unique`)**: un dato que no puede repetirse, como el email de un usuario o el nombre de un rol.
 
 ---
 
-## 9. HTTP y API
-
-### API REST
-API que expone **recursos** (roles, usuarios) mediante URLs y verbos HTTP: `GET` leer, `POST` crear, `PATCH` modificar parcialmente, `DELETE` borrar.
+## 8. Cosas de la API
 
 ### Endpoint
-Una combinación de verbo + ruta, por ejemplo `GET /roles`. En Spring es un método con `@GetMapping`.
+Una "ventanilla" de la API: un verbo + una dirección, como `GET /roles`.
+
+### Verbos HTTP
+- `GET`: leer ("mostrame").
+- `POST`: crear ("agregá").
+- `PATCH`: modificar una parte ("cambiá esto").
+- `DELETE`: borrar ("sacá").
+
+### Códigos de respuesta
+Números que indican cómo salió el pedido:
+- `200` todo bien · `201` creado · `204` hecho, sin nada que mostrar.
+- `400` pediste mal (faltan datos o están mal) · `401` no tenés permiso (falta la contraseña) · `404` no existe · `409` conflicto (ya existe, está repetido).
 
 ### Healthcheck (`/health`)
-Endpoint que solo responde "estoy vivo". Lo usan las plataformas como Railway para saber si la app arrancó bien. Es como el `/actuator/health` de Spring Boot Actuator.
+Una ventanilla que solo responde "estoy vivo". Railway la usa para saber si la app arrancó bien.
 
-### Códigos de estado
-`200` OK · `201` creado · `204` sin contenido · `400` request inválido · `401` no autenticado · `404` no existe · `409` conflicto (duplicado).
-
-### Bearer token
-Forma de autenticarse mandando el header `Authorization: Bearer <token>`. La API compara ese token con `API_TOKEN`.
+### Token / Bearer
+El token es una **contraseña** que se manda en cada pedido, en el encabezado `Authorization: Bearer <token>`. Es como mostrar la pulsera en un recital para entrar.
 
 ### Swagger / OpenAPI
-**OpenAPI** es un formato estándar para describir una API. **Swagger UI** es la página web que lo muestra y permite probar los endpoints desde el navegador. En Nest se genera con `@nestjs/swagger`, igual que **springdoc-openapi** en Spring.
+Una **página web con el menú de la API**: lista cada ventanilla, qué datos pide, qué devuelve, y tiene un botón para probarla en el momento. Va a estar en `/docs`.
 
-### DTO (Data Transfer Object)
-Clase que define la forma de los datos que entran o salen de un endpoint. Igual que en Java.
+### DTO
+El **formulario** que define qué datos tiene que mandar el cliente, como un formulario con casilleros obligatorios y opcionales.
 
-### class-validator / class-transformer
-Librerías para validar DTOs con decoradores: `@IsString()`, `@IsNotEmpty()`. Son el equivalente de **Bean Validation** (`@NotBlank`, `@Size`). class-transformer convierte el JSON que llega en una instancia de la clase DTO, como hace Jackson.
+### class-validator
+El que **revisa el formulario**: si falta el nombre o mandaste un número donde iba texto, rechaza el pedido con un `400`.
 
 ---
 
-## 10. Deploy e infraestructura
+## 9. Publicar la app (deploy)
+
+### Deploy
+**Publicar** la app en internet, para que cualquiera la pueda usar desde una URL.
 
 ### Railway
-Plataforma en la nube donde vamos a publicar la API (un *PaaS*, como Heroku). Conectás el repo de GitHub y Railway compila y levanta la app sola.
+El servicio donde la vamos a publicar. Le conectás el repo de GitHub y Railway la compila y la deja andando sola.
 
 ### Volumen
-Un **disco persistente** que se monta en el contenedor. Hace falta porque en Railway el disco del contenedor se borra en cada deploy: sin un volumen, el archivo de SQLite (y todos los datos) se perdería.
-
-### Docker / Dockerfile (paso 9)
-Docker empaqueta la app con todo lo que necesita (Node, dependencias) en una **imagen** que corre igual en cualquier lado. El `Dockerfile` es la receta para construir esa imagen.
-
-### GitHub Actions / CI (paso 9)
-**CI (Integración Continua)**: cada vez que pusheás, GitHub corre automáticamente lint, build y tests, como un Jenkins integrado en GitHub.
+Un **disco que no se borra**. En Railway, cada vez que publicás una versión nueva arrancás con una compu limpia. Sin un volumen, el archivo de SQLite (con todos los datos) se perdería en cada publicación.
 
 ### `0.0.0.0`
-Dirección que significa "aceptar conexiones desde cualquier red". Si la app escuchara solo en `localhost`, Railway no podría llegar a ella desde afuera del contenedor.
+Quiere decir "atendé pedidos que vengan de cualquier lado". Si la app atendiera solo pedidos de adentro de la misma compu (`localhost`), desde internet nadie podría entrar.
+
+### Docker
+Una **caja** donde metemos la app con todo lo que necesita para funcionar, así anda igual en cualquier lado. El `Dockerfile` es la receta para armar esa caja.
+
+### GitHub Actions (CI)
+Un **robot** que, cada vez que subís código a GitHub, corre los tests y el corrector solo, y te avisa si algo se rompió.
 
 ---
 
-## 11. Archivos del proyecto: qué es cada uno
+## 10. Qué es cada archivo del proyecto
 
-| Archivo | Qué es | Equivalente Java |
-|---|---|---|
-| `package.json` | Dependencias y scripts | `pom.xml` |
-| `package-lock.json` | Versiones exactas congeladas | (no hay) |
-| `tsconfig.json` | Opciones del compilador TypeScript | Config de `maven-compiler-plugin` |
-| `tsconfig.build.json` | Variante para compilar a producción, sin los tests | Excluir `src/test` del jar |
-| `nest-cli.json` | Configuración del CLI de Nest | — |
-| `jest.config.ts` | Configuración de los tests unitarios | Config de `maven-surefire-plugin` |
-| `test/jest-e2e.json` | Configuración de los tests e2e | Config de `maven-failsafe-plugin` |
-| `eslint.config.mjs` | Reglas del linter | `checkstyle.xml` |
-| `.prettierrc` | Reglas de formato | Code style de IntelliJ exportado |
-| `.env` / `.env.example` | Configuración local / plantilla | `application.properties` |
-| `.gitignore` | Qué no subir a git | Igual |
-| `.gitattributes` | Normaliza los saltos de línea entre Windows y Linux | Igual |
-| `.node-version` | Versión de Node a usar | `.java-version` / `.sdkmanrc` |
-| `src/main.ts` | Punto de entrada | Clase con `public static void main` y `@SpringBootApplication` |
-| `src/app.module.ts` | Módulo raíz | La configuración principal de Spring |
-| `src/health/` | Módulo del healthcheck | Un paquete `health` con su controller |
-| `dist/` | Código compilado (no se commitea) | `target/` |
+| Archivo / carpeta | Qué es |
+|---|---|
+| `package.json` | La lista de piezas y comandos |
+| `package-lock.json` | La foto exacta de las versiones |
+| `tsconfig.json` | Las reglas de traducción de TypeScript a JavaScript |
+| `tsconfig.build.json` | Las mismas reglas, pero para la versión final (sin tests) |
+| `nest-cli.json` | Configuración de la herramienta de Nest |
+| `jest.config.ts` | Configuración de los tests unitarios |
+| `test/jest-e2e.json` | Configuración de los tests de punta a punta |
+| `eslint.config.mjs` | Las reglas del corrector |
+| `.prettierrc` | Las reglas del acomodador |
+| `.env` / `.env.example` | Las variables (con secretos / plantilla sin secretos) |
+| `.gitignore` | Lista de lo que **no** se sube a git |
+| `.gitattributes` | Hace que los saltos de línea sean iguales en Windows y Linux |
+| `.node-version` | Qué versión de Node usar |
+| `prisma/schema.prisma` | El plano de la base de datos |
+| `prisma/migrations/` | El historial de cambios de la base |
+| `prisma/seed.ts` | El script que carga los usuarios iniciales |
+| `prisma.config.ts` | Configuración de la herramienta de Prisma |
+| `dev.db` | El archivo de la base SQLite en tu compu (no se sube) |
+| `src/main.ts` | El botón de encendido de la app |
+| `src/app.module.ts` | El módulo principal, que junta todos los demás |
+| `src/health/` | El módulo de "estoy vivo" |
+| `src/prisma/` | El módulo que conecta la app con la base |
+| `src/generated/` | El código que genera Prisma (no se sube) |
+| `dist/` | La app compilada (no se sube) |

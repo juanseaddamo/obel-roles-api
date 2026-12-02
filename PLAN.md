@@ -11,11 +11,11 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] `CLAUDE.md`, `PLAN.md`, `docs/BITACORA.md`, `docs/CONCEPTOS-NEST.md`
 
 ## 2. Persistencia: Prisma + SQLite
-- [ ] Instalar Prisma y crear `prisma/schema.prisma` con `Role`, `User` y `UserRole`
-- [ ] `DATABASE_URL` en `.env.example`
-- [ ] Primera migración
-- [ ] Seed con usuarios precargados
-- [ ] `PrismaService` / `PrismaModule` reutilizable
+- [x] Instalar Prisma y crear `prisma/schema.prisma` con `Role`, `User` y `UserRole`
+- [x] `DATABASE_URL` en `.env.example`
+- [x] Primera migración
+- [x] Seed con usuarios precargados
+- [x] `PrismaService` / `PrismaModule` reutilizable
 
 ## 3. Roles
 - [ ] `POST /roles` crear

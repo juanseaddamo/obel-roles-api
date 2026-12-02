@@ -13,6 +13,9 @@ coverage/
 *.db
 *.db-journal
 
+# Cliente de Prisma generado (se regenera con `npm install` / `prisma generate`)
+src/generated/
+
 # Logs
 *.log
 npm-debug.log*

@@ -61,4 +61,10 @@ Es el equivalente a la clase con `@SpringBootApplication` y su `main`: crea el c
 - **Unit**: `Test.createTestingModule({ controllers: [...] })` arma un mini contenedor de DI solo con lo que el test necesita.
 - **E2E**: se importa el `AppModule` entero, se llama a `app.init()` y Supertest hace requests HTTP reales contra la app en memoria.
 
+### Módulos globales (`@Global()`)
+Normalmente, si un módulo quiere usar una pieza de otro, tiene que importarlo. Con `@Global()` la pieza queda disponible en **toda** la app, como el wifi de la casa: no hace falta conectarlo en cada habitación. Lo usamos en `PrismaModule`, porque casi todos los módulos van a necesitar la base.
+
+### Ciclo de vida (`OnModuleInit` / `OnModuleDestroy`)
+Son "avisos" que Nest le da a una pieza: "la app está arrancando" y "la app se está apagando". `PrismaService` los usa para abrir la conexión a la base al arrancar y cerrarla al apagar, como prender y apagar la luz al entrar y salir.
+
 _Este archivo se va ampliando en cada paso (Prisma, DTOs, guards, Swagger…)._

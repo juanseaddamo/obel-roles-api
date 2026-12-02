@@ -9,7 +9,7 @@ Evalúan: API funcional y consistente, Swagger completo, código ordenado, deplo
 - **Nunca** hacer `git commit`, `git push` ni abrir PRs. Tampoco dejar atribución a Claude en archivos ni mensajes. El dueño del repo revisa, commitea y pushea.
 - Trabajar **paso a paso**: hacer un paso, explicar qué se hizo y por qué, sugerir un mensaje de commit y esperar el OK antes de seguir.
 - Documentar cada paso en `docs/BITACORA.md` y los conceptos nuevos en `docs/CONCEPTOS-NEST.md` (comparados con Spring Boot).
-- El dueño viene de Java y no conoce el ecosistema Node: explicar todo desde cero, con equivalentes Java, sin jerga sin explicar. Cada término o tecnología nueva se agrega a `docs/GLOSARIO.md`.
+- Explicar todo desde cero, simple, como para alguien que no sabe nada (nivel chico de 12 años), con analogías cotidianas y sin jerga sin explicar. Java solo como dato extra si suma. Cada término o tecnología nueva se agrega a `docs/GLOSARIO.md`.
 - Código y nombres en inglés; documentación en español.
 
 ## Consigna
@@ -59,7 +59,8 @@ API REST para gestionar roles y su asignación a usuarios, documentada con Swagg
 
 ## Notas técnicas
 - Nest 12 publica sus paquetes como ESM. Jest corre con `--experimental-vm-modules` para poder cargarlos desde CommonJS (ya está en los scripts de `package.json`).
-- Variables de entorno: `PORT`, `API_TOKEN` (y `DATABASE_URL` desde el paso 2).
+- Variables de entorno: `PORT`, `API_TOKEN`, `DATABASE_URL`.
+- Prisma 7 con driver adapter `@prisma/adapter-better-sqlite3`. El cliente se genera en `src/generated/prisma` (ignorado por git; `postinstall` lo regenera). Generador con `moduleFormat = "cjs"` e `importFileExtension = ""` para que ts-node y Jest lo carguen.
 
 ## Checklist
 Ver `PLAN.md`.
