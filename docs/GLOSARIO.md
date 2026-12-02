@@ -238,6 +238,29 @@ Una ventanilla que solo responde "estoy vivo". Railway la usa para saber si la a
 ### Token / Bearer
 El token es una **contraseña** que se manda en cada pedido, en el encabezado `Authorization: Bearer <token>`. Es como mostrar la pulsera en un recital para entrar.
 
+### Header (encabezado)
+Datos extra que viajan junto con cada pedido, aparte del contenido. Es como lo que se escribe en el sobre de una carta (remitente, destinatario) y no adentro. El token va en el header `Authorization`.
+
+### Guard
+En Nest, el **patovica** de la puerta: se ejecuta antes del controller y decide si el pedido pasa o no. El nuestro (`ApiTokenGuard`) revisa el token.
+
+💡 Java: cumple el rol de un filtro de Spring Security.
+
+### Guard global y `@Public()`
+Un guard **global** protege todas las rutas de entrada. `@Public()` es una etiqueta que le dice al patovica "a este dejalo pasar". La usamos en `/health`.
+
+### 401 vs. 403
+`401` es "no sé quién sos" (falta la credencial o está mal). `403` es "sé quién sos, pero no tenés permiso para esto".
+
+### Fail fast
+"Fallar rápido": si falta algo imprescindible (como `API_TOKEN`), es mejor que la app no arranque y avise claro, a que arranque andando mal.
+
+### Timing attack
+Un ataque que adivina un secreto **midiendo cuánto tarda** el servidor en responder. Se evita comparando en "tiempo constante" (`timingSafeEqual`), es decir, tardando siempre lo mismo.
+
+### JWT
+Un tipo de token más avanzado, que trae datos adentro (quién sos, hasta cuándo vale) y está firmado para que no se pueda falsificar. Es lo que usaría un sistema con login real. Nosotros no lo usamos porque la consigna pide un token fijo.
+
 ### Swagger / OpenAPI
 Una **página web con el menú de la API**: lista cada ventanilla, qué datos pide, qué devuelve, y tiene un botón para probarla en el momento. Va a estar en `/docs`.
 

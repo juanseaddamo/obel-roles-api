@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { AuthModule } from './auth/auth.module';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { appValidationPipe } from './common/pipes/validation.pipe';
 import { HealthModule } from './health/health.module';
@@ -13,6 +14,7 @@ import { UsersModule } from './users/users.module';
     // Carga .env y deja ConfigService disponible en toda la app.
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    AuthModule,
     HealthModule,
     RolesModule,
     UsersModule,

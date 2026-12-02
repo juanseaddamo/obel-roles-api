@@ -412,3 +412,79 @@ curl localhost:3000/roles/abc                                          # 400 id 
 
 ### Commit sugerido
 `Validaciones con class-validator y formato único de errores (400, 404, 409)`
+
+---
+
+## Paso 6: Autenticación con token fijo
+
+### En una frase
+La API ahora tiene **patovica**: para usarla hay que mostrar la contraseña (el token) en cada pedido. Si no la mostrás o es incorrecta, responde `401`.
+
+### Cómo se usa
+En cada pedido se manda un header (un "dato extra" que viaja con el pedido):
+
+```
+Authorization: Bearer <tu-token>
+```
+
+"Bearer" significa "portador": quien porta este token tiene permiso. Es como la pulsera de un recital: no importa quién sos, si tenés la pulsera, entrás.
+
+El token correcto está en la variable de entorno `API_TOKEN` (en tu `.env` local y, más adelante, en Railway).
+
+### Qué responde
+
+| Situación | Respuesta |
+|---|---|
+| Token correcto | El pedido sigue normal |
+| Sin header `Authorization`, o sin la palabra `Bearer` | `401` "Falta el header Authorization: Bearer <token>" |
+| Token incorrecto | `401` "Token inválido" |
+| `GET /health` | Siempre pasa (es público) |
+| `/docs` (Swagger, paso 7) | Siempre pasa (es público) |
+
+### Qué agregamos
+```
+src/auth/
+├── auth.module.ts        ← registra el patovica para TODA la app
+├── api-token.guard.ts    ← el patovica: revisa el token
+└── public.decorator.ts   ← la etiqueta @Public() para las rutas sin token
+```
+
+**1. El guard (`ApiTokenGuard`).** En Nest, un **guard** es una pieza que decide si un pedido puede pasar o no. Se ejecuta **antes** del controller. El nuestro:
+1. Se fija si la ruta tiene la etiqueta `@Public()`. Si la tiene, la deja pasar.
+2. Lee el header `Authorization` y separa la palabra `Bearer` del token.
+3. Compara el token con `API_TOKEN`. Si coincide, pasa. Si no, `401`.
+
+**2. Global.** Lo registramos como guard global (`APP_GUARD`), así protege **todas** las rutas automáticamente. Es más seguro que ir poniéndolo ruta por ruta: si mañana agregamos una ventanilla nueva, nace protegida y no nos podemos olvidar.
+
+**3. La etiqueta `@Public()`.** Para las excepciones. La pusimos en `/health`, porque Railway la consulta sin token para saber si la app está viva. Swagger (`/docs`) no pasa por los guards de Nest, así que también queda público sin hacer nada.
+
+**4. Si falta `API_TOKEN`, la app no arranca.** Preferimos que falle al prender ("me falta la contraseña") a que arranque sin protección o con una contraseña vacía. Esto se llama *fail fast*: fallar rápido y claro.
+
+### Detalle de seguridad: comparar en "tiempo constante"
+Una comparación normal de textos frena en la **primera letra distinta**. Entonces, un token que arranca bien tarda un poquito más en ser rechazado que uno que arranca mal. Un atacante muy paciente podría medir esos microsegundos y adivinar el token letra por letra (se llama *timing attack*).
+
+Para evitarlo usamos `timingSafeEqual`, de Node, que compara **todas** las letras siempre y tarda lo mismo acierte o no. Para un challenge es un detalle, pero es una buena práctica que suma en la entrevista.
+
+### Decisiones (para defender en la entrevista)
+- **¿Por qué un token fijo y no JWT o usuarios con contraseña?** La consigna pide "auth simplificada" con un token por variable de entorno. Un token fijo es lo justo. Con JWT, cada usuario tendría su propio token, con vencimiento y datos adentro; es lo que usaría un sistema real con login.
+- **¿Por qué un guard y no un middleware?** Los dos pueden revisar el header. El guard es la herramienta de Nest pensada para decidir "pasa / no pasa": sabe qué controller y qué método se va a ejecutar, y por eso puede leer la etiqueta `@Public()`.
+- **¿Por qué `401` y no `403`?** `401` significa "no sé quién sos" (falta la credencial o está mal). `403` significa "sé quién sos, pero no tenés permiso". Acá siempre es el primer caso.
+
+### Cómo probarlo
+```bash
+npm run start:dev
+T=change-me   # el valor de API_TOKEN en tu .env
+
+curl localhost:3000/health                                   # 200 (público)
+curl localhost:3000/roles                                    # 401 falta el header
+curl localhost:3000/roles -H "Authorization: Bearer otro"    # 401 token inválido
+curl localhost:3000/roles -H "Authorization: Bearer $T"      # 200
+```
+
+Para un token de verdad (por ejemplo, el de producción) podés generar uno al azar con:
+```bash
+openssl rand -hex 32
+```
+
+### Commit sugerido
+`Autenticación con token fijo: guard global Bearer contra API_TOKEN`

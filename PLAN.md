@@ -35,8 +35,8 @@ Cada paso termina con: explicación, entrada en `docs/BITACORA.md`, mensaje de c
 - [x] Traducir errores de Prisma (único duplicado, registro inexistente) a 409 / 404
 
 ## 6. Autenticación
-- [ ] Guard global que valida `Authorization: Bearer <token>` contra `API_TOKEN` (401)
-- [ ] Decorador `@Public()` para `/health`; `/docs` queda fuera del guard
+- [x] Guard global que valida `Authorization: Bearer <token>` contra `API_TOKEN` (401)
+- [x] Decorador `@Public()` para `/health`; `/docs` queda fuera del guard
 
 ## 7. Swagger
 - [ ] Servido en `/docs`
