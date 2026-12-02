@@ -35,7 +35,7 @@ const roleIdParam = ApiParam({ name: 'roleId', type: Number, example: 1 });
  */
 @ApiTags('Users')
 @ApiBearerAuth()
-@ApiUnauthorized()
+@ApiUnauthorized('/users')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -51,8 +51,14 @@ export class UsersController {
   @ApiOperation({ summary: 'Listar los roles de un usuario' })
   @userIdParam
   @ApiOkResponse({ description: 'Roles del usuario', type: [RoleDto] })
-  @ApiBadRequest('El id no es un número entero')
-  @ApiNotFound('No existe un usuario con ese id')
+  @ApiBadRequest('El id no es un número entero', {
+    message: 'El id debe ser un número entero',
+    path: '/users/abc/roles',
+  })
+  @ApiNotFound('No existe un usuario con ese id', {
+    message: 'No existe un usuario con id 99',
+    path: '/users/99/roles',
+  })
   findRoles(@Param('userId', ParseIdPipe) userId: number): Promise<RoleDto[]> {
     return this.usersService.findRoles(userId);
   }
@@ -68,9 +74,18 @@ export class UsersController {
     description: 'Rol asignado. Roles actuales del usuario',
     type: [RoleDto],
   })
-  @ApiBadRequest('Algún id no es un número entero')
-  @ApiNotFound('No existe el usuario o el rol')
-  @ApiConflict('El usuario ya tiene ese rol')
+  @ApiBadRequest('Algún id no es un número entero', {
+    message: 'El id debe ser un número entero',
+    path: '/users/abc/roles/1',
+  })
+  @ApiNotFound('No existe el usuario o el rol', {
+    message: 'No existe un rol con id 99',
+    path: '/users/1/roles/99',
+  })
+  @ApiConflict('El usuario ya tiene ese rol', {
+    message: 'El usuario 1 ya tiene asignado el rol 1',
+    path: '/users/1/roles/1',
+  })
   assignRole(
     @Param('userId', ParseIdPipe) userId: number,
     @Param('roleId', ParseIdPipe) roleId: number,
@@ -84,8 +99,14 @@ export class UsersController {
   @userIdParam
   @roleIdParam
   @ApiNoContentResponse({ description: 'Rol quitado (sin cuerpo)' })
-  @ApiBadRequest('Algún id no es un número entero')
-  @ApiNotFound('No existe el usuario, el rol o la asignación')
+  @ApiBadRequest('Algún id no es un número entero', {
+    message: 'El id debe ser un número entero',
+    path: '/users/abc/roles/1',
+  })
+  @ApiNotFound('No existe el usuario, el rol o la asignación', {
+    message: 'El usuario 1 no tiene asignado el rol 1',
+    path: '/users/1/roles/1',
+  })
   removeRole(
     @Param('userId', ParseIdPipe) userId: number,
     @Param('roleId', ParseIdPipe) roleId: number,

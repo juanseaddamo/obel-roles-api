@@ -25,7 +25,7 @@ import { RolesService } from './roles.service';
  */
 @ApiTags('Roles')
 @ApiBearerAuth()
-@ApiUnauthorized()
+@ApiUnauthorized('/roles')
 @Controller('roles')
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
@@ -33,8 +33,14 @@ export class RolesController {
   @Post()
   @ApiOperation({ summary: 'Crear un rol' })
   @ApiCreatedResponse({ description: 'Rol creado', type: RoleDto })
-  @ApiBadRequest('Datos inválidos (por ejemplo, falta name)')
-  @ApiConflict('Ya existe un rol con ese nombre')
+  @ApiBadRequest('Datos inválidos (por ejemplo, falta name)', {
+    message: ['name es obligatorio'],
+    path: '/roles',
+  })
+  @ApiConflict('Ya existe un rol con ese nombre', {
+    message: 'Ya existe un rol con el nombre "Admin"',
+    path: '/roles',
+  })
   create(@Body() dto: CreateRoleDto): Promise<RoleDto> {
     return this.rolesService.create(dto);
   }
@@ -50,8 +56,14 @@ export class RolesController {
   @ApiOperation({ summary: 'Obtener un rol por id' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiOkResponse({ description: 'El rol', type: RoleDto })
-  @ApiBadRequest('El id no es un número entero')
-  @ApiNotFound('No existe un rol con ese id')
+  @ApiBadRequest('El id no es un número entero', {
+    message: 'El id debe ser un número entero',
+    path: '/roles/abc',
+  })
+  @ApiNotFound('No existe un rol con ese id', {
+    message: 'No existe un rol con id 99',
+    path: '/roles/99',
+  })
   findOne(@Param('id', ParseIdPipe) id: number): Promise<RoleDto> {
     return this.rolesService.findOne(id);
   }
@@ -64,9 +76,18 @@ export class RolesController {
   })
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiOkResponse({ description: 'Rol actualizado', type: RoleDto })
-  @ApiBadRequest('Datos inválidos o id no numérico')
-  @ApiNotFound('No existe un rol con ese id')
-  @ApiConflict('Ya existe otro rol con ese nombre')
+  @ApiBadRequest('Datos inválidos o id no numérico', {
+    message: ['name debe ser un texto'],
+    path: '/roles/1',
+  })
+  @ApiNotFound('No existe un rol con ese id', {
+    message: 'No existe un rol con id 99',
+    path: '/roles/99',
+  })
+  @ApiConflict('Ya existe otro rol con ese nombre', {
+    message: 'Ya existe un rol con el nombre "Editor"',
+    path: '/roles/1',
+  })
   update(
     @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateRoleDto,
